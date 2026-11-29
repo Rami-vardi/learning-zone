@@ -1,4 +1,4 @@
-/* Exercise Zone content and media normalization. Stable exercise identities stay unchanged. */
+/* Exercise zone content and media normalization. Stable exercise identities stay unchanged. */
 (function(root){
 'use strict';
 function safeUrl(value){

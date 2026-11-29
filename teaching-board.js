@@ -3,7 +3,7 @@
   const panel = document.createElement('dialog');
   panel.className = 'teaching-dialog';
   panel.setAttribute('aria-labelledby','teaching-title');
-  panel.innerHTML = '<header><h2 id="teaching-title">Teaching whiteboard</h2><button data-expand>Maximize</button><button data-return>Back to Builder</button></header><div class="teaching-host"></div>';
+  panel.innerHTML = '<header><h2 id="teaching-title">Teaching whiteboard</h2><button data-expand>Maximize</button><button data-return>Back to builder</button></header><div class="teaching-host"></div>';
   document.body.append(panel);
   const host = panel.querySelector('.teaching-host');
   const expand = panel.querySelector('[data-expand]');

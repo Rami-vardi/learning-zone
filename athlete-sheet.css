@@ -159,9 +159,10 @@
 @media(max-width:650px){#workout-sheet .wp-unit{flex-basis:min(86vw,370px)}}
 #workout-sheet tbody td.wp-name{vertical-align:middle;text-align:center}
 #workout-sheet .wp-name-wrap{position:relative;display:block;padding-inline:12px;container-type:inline-size}
-/* Scale the name within its available space after reserving room for the controls. */
+/* Exercise names follow the text setting across every column width. */
 #workout-sheet .wp-name-wrap .wp-box{
- font-size:clamp(calc(var(--lz-ui-size,.875rem) - .09rem),calc(var(--lz-ui-size,.875rem) - .20rem + 2.5cqi),var(--lz-ui-size,.875rem));
+ font-size:calc((var(--lz-ui-size,.875rem) + .125rem) * .9375);
+ font-weight:600;
 }
 #workout-sheet .wp-name-wrap>button.wp-grip{position:absolute;left:0;top:50%;transform:translateY(-50%);min-width:12px;width:12px;padding:0}
 #workout-sheet .wp-name-wrap textarea,#workout-sheet .wp-name-wrap .wp-box::after{text-align:center;padding:2px 0}

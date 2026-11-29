@@ -2112,7 +2112,7 @@ async function open(){
 window.LZMigration={preview,run,open};
 })();
 </script>
-<script src="athlete-spreadsheet.js?v=results-grid-1"></script><script>(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.LZProgression=api;})(typeof window==='undefined'?null:window,function(){
+<script src="athlete-spreadsheet.js?v=compact-views"></script><script>(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.LZProgression=api;})(typeof window==='undefined'?null:window,function(){
 'use strict';
 const formats = ['fixed', 'range', 'top'];
 const text = value => String(value ?? '');
@@ -2374,7 +2374,7 @@ function defaultSpreadsheet(){
  selectProgramLayout('sheet');sheetGrouped=false;pairType='';selectedWorkouts=null;comparisonWeek=0;
  resetHighlights();
 }
-function resetComparison(){defaultSpreadsheet();collapsedGoalEntries.clear();goalsOpen=false;clearUndo()}
+function resetComparison(){defaultSpreadsheet();collapsedGoalEntries.clear();goalTrackState.clear();goalsOpen=false;clearUndo()}
 /* Helpers run inside the existing student workspace closure. */
 let mirrorDayFilter='all',mirrorExerciseFilter='all',goalDragged=null;
 function bindExerciseName(target,value){
@@ -2433,6 +2433,7 @@ function updateWorkoutType(day,type){
  host.querySelector(`[data-day-type="${day.id}"]`)?.focus({preventScroll:true});
 }
 let sheetGrouped=false,sheetTarget=null,goalFocus='';
+const goalTrackState=new Map();
 const highlightedExercises=new Set(),comparisonPins=new Set(),collapsedGoalEntries=new Set();
 let goalsOpen=false;
 function highlightKey(e){return exerciseIdentity(e)||'entry:'+e.id;}
@@ -2474,6 +2475,7 @@ function exerciseChoices(){
  ).join('')||'<p>No exercises in the visible days.</p>';
 }
 function setComparisonPin(key){
+ view='exercise';
  if(key.startsWith('w'))comparisonPins.add(key);
  else{
    const entry=allEntries().find(({e})=>'e'+e.id===key);
@@ -2488,13 +2490,18 @@ function workoutSelectionLabel(){
  return selectedWorkouts?'Days · '+current.days.filter(workoutVisible).length:'Days · All';
 }
 function workoutFilter(){
- const types=['Upper','Lower'].filter(hasWorkoutPair);
- const value=selectedWorkouts?.size===1?'day:'+Array.from(selectedWorkouts)[0]:selectedWorkouts?'custom':pairType||(groupedDays()?'group':'');
- const presets=[['','Program Order'],...(types.length===2?[['group','Upper Together, Lower Together']]:[]),...types.map(type=>[type,type+' Only']),...current.days.map(d=>['day:'+d.id,(d.name||'Unnamed workout')+' Only'])];
- return `<details class="workout-filter workout-picker"><summary aria-label="Days" title="Visible days and order">${icon('columns-2')}<span>${esc(workoutSelectionLabel())}</span></summary><div class="workout-options"><label>Layout<select data-sheet-order>${presets.map(([id,label])=>`<option value="${id}" ${id===value?'selected':''}>${esc(label)}</option>`).join('')}${value==='custom'?'<option selected disabled value="custom">Selected Days</option>':''}</select></label>${current.days.map(d=>`<label data-workout-destination="${d.id}"><input type="checkbox" data-workout-pick="${d.id}" ${workoutVisible(d)?'checked':''}>${esc(d.name||'Unnamed workout')}</label>`).join('')}</div></details>`;
+ const group=hasWorkoutPair('Upper')&&hasWorkoutPair('Lower')?`<label><input type="checkbox" data-group-days ${groupedDays()?'checked':''}>Group Upper And Lower</label>`:'';
+ return `<details class="workout-filter workout-picker"><summary aria-label="Days" title="Visible days and order">${icon('columns-2')}<span>${esc(workoutSelectionLabel())}</span></summary><div class="workout-options">${group}${current.days.map(d=>`<label data-workout-destination="${d.id}"><input type="checkbox" data-workout-pick="${d.id}" ${workoutVisible(d)?'checked':''}>${esc(d.name||'Unnamed workout')}</label>`).join('')}</div></details>`;
 }
 function lastProgramWeek(){
  return allEntries().reduce((n,{e})=>Math.max(n,e.progression?.weeks||1,...(e.progression?.alternatives||[]).map(a=>a.weeks)),1);
+}
+function selectedWeekLabel(){return comparisonWeek?' · W'+comparisonWeek:'';}
+function updateWeekControl(){
+ const control=screen.querySelector('[data-comparison-week]');
+ if(control)control.outerHTML=weekFilter();
+ const label=screen.querySelector('[data-current-week]');
+ if(label)label.textContent=selectedWeekLabel();
 }
 function weekFilter(){
  const last=lastProgramWeek();
@@ -2513,15 +2520,20 @@ function mirrorFilterMenu(){
  const bodyChoice=([v,t])=>choice('body',v,t,bodyValue===v);
  const bodyChoices=bodyChoice(bodyOptions[0])+'<strong>By Workout</strong>'+bodyOptions.slice(1,4).map(bodyChoice).join('')+'<strong>By Exercise Region</strong>'+bodyOptions.slice(4).map(bodyChoice).join('');
  const exercises=section('exercises','Highlight Exercises',highlightedExercises.size?'('+highlightedExercises.size+')':'','<div data-exercise-choices>'+exerciseChoices()+'</div>');
- return `<details class="workout-filter mirror-filter-picker compare-picker"><summary aria-label="${byExercise?'Choose Exercises':'Highlight'}">${icon('list-filter')}<span>${byExercise?'Exercises':'Highlight'}${active?' · active':''}</span></summary><div class="workout-options">
+ const modes={workouts:'Full Program',exercise:'By Exercise',progression:'Goal Progression'};
+ const mode=key=>`<button type="button" data-view-mode="${key}" aria-pressed="${key===view}">${modes[key]}</button>`;
+ const weekControl=weekFilter();
+ return `<details class="workout-filter mirror-filter-picker compare-picker"><summary data-view-toggle>${icon('layout-grid')}<span>View · ${modes[view]||modes.workouts}<span data-current-week>${selectedWeekLabel()}</span></span>${icon('chevron-down')}</summary><div class="workout-options view-options">
+ ${mode('workouts')}${mode('exercise')}
+ ${byExercise?`<div class="view-highlights">
  ${section('goal','Show Goal Relationships',focus?.label||(goalFocus==='all'?'All Goals':''),goals.length?goalChoices:'<p>Assign the goal role to an exercise first.</p>')}
  ${section('body','Body Focus',bodyValue==='all'?'':bodyOptions.find(([v])=>v===bodyValue)?.[1],bodyChoices)}
  ${section('pattern','Movement Pattern',compareGoal==='all'?'':compareGoal,choice('pattern','all','All Patterns',compareGoal==='all')+patterns.map(p=>choice('pattern',p,p,compareGoal===p)).join(''))}
- ${exercises}${active?'<button type="button" data-reset-mirror-filters>Clear Highlights</button>':''}</div></details>`;
+ ${exercises}${active?'<button type="button" data-reset-mirror-filters>Clear Highlights</button>':''}</div>`:''}
+ ${mode('progression')}<label class="view-week">Week ${weekControl}</label></div></details>`;
 }
 function trainingSection(){
- const choices=[['workouts','Full Program'],['exercise','By Exercise'],['progression','Goal Progression']];
- const nav=`<button type="button" class="sheet-title" data-default-sheet title="Show full program">${icon('table-2')}Spreadsheet</button><label class="sheet-view-label">View <select data-sheet-view>${choices.map(([key,label])=>`<option value="${key}" ${view===key?'selected':''}>${label}</option>`).join('')}</select></label>${workoutFilter()}${mirrorFilterMenu()}${view==='workouts'?'':weekFilter()}`;
+ const nav=`<button type="button" class="sheet-title" data-default-sheet title="Show Full Program">${icon('table-2')}Spreadsheet</button>${mirrorFilterMenu()}${workoutFilter()}`;
  const content=view==='progression'?goalProgressionView():sheetWorkoutContent();
  return `<section class="athlete-training" data-program-layout="${layout}" data-program-section="${view}" data-day-count="${current.days.filter(workoutVisible).length}" data-pair="${pairType}"><div class="athlete-nav">${nav}${view!=='progression'&&!sheetTarget?'<span data-sheet-bin title="Drop an exercise here to delete" aria-label="Drop an exercise here to delete">'+icon('trash-2')+'</span>':''}<button type="button" data-action="add-day">+ Add Day</button></div>${content}</section>`;
 }
@@ -2552,6 +2564,20 @@ screen.addEventListener('click',event=>{
  if(event.target.closest('[data-default-sheet]')){
    event.stopImmediatePropagation();defaultSpreadsheet();render();screen.querySelector('[data-default-sheet]').focus({preventScroll:true});return;
  }
+ const choice=event.target.closest('[data-view-mode]');
+ if(choice){
+   event.stopImmediatePropagation();view=choice.dataset.viewMode;sheetTarget=null;
+   if(view==='workouts')resetHighlights();
+   render();const menu=screen.querySelector('.mirror-filter-picker');
+   menu.open=view==='exercise';
+   menu.querySelector(menu.open?'[data-view-mode="exercise"]':'summary').focus({preventScroll:true});
+   return;
+ }
+ const trackSummary=event.target.closest('[data-goal-track] > summary');
+ if(trackSummary){
+   const track=trackSummary.parentElement;
+   goalTrackState.set(track.dataset.goalTrack,!track.open);
+ }
  const toggle=event.target.closest('[data-toggle-goal-entry]');
  if(toggle){
    event.stopImmediatePropagation();
@@ -2568,25 +2594,19 @@ screen.addEventListener('click',event=>{
 screen.addEventListener('change',event=>{
  const el=event.target;
  if(el.matches('[data-day-type]')){updateWorkoutType(current.days.find(d=>d.id===Number(el.dataset.dayType)),el.value);
- }else if(el.matches('[data-sheet-view]')){
-   view=el.value;sheetTarget=null;render();
-   if(view==='exercise'){
-     const menu=screen.querySelector('.mirror-filter-picker');menu.open=true;
-     menu.querySelector('[data-focus-section] summary').focus({preventScroll:true});
-   }else screen.querySelector('[data-sheet-view]').focus({preventScroll:true});
  }else if(el.matches('[data-focus-exercise]')){
    const key=el.dataset.focusExercise;
    if(el.checked)highlightedExercises.add(key);else highlightedExercises.delete(key);
    refreshFilter('data-focus-exercise',key);
- }else if(el.matches('[data-sheet-order]')){
-   sheetGrouped=el.value==='group';pairType=['Upper','Lower'].includes(el.value)?el.value:'';
-   setWorkoutSelection(el.value.startsWith('day:')?[Number(el.value.slice(4))]:null);render();screen.querySelector('.workout-picker summary').focus({preventScroll:true});
+ }else if(el.matches('[data-group-days]')){
+   sheetGrouped=el.checked;pairType='';render();
+   const menu=screen.querySelector('.workout-picker');menu.open=true;menu.querySelector('[data-group-days]').focus({preventScroll:true});
  }
  else if(el.matches('[data-comparison-week]')){comparisonWeek=Number(el.value);refreshFilter('data-comparison-week');}
  else if(el.matches('[data-workout-pick]')){
    const pick=el.dataset.workoutPick;
    const ids=current.days.filter(d=>d.id===Number(pick)?el.checked:workoutVisible(d)).map(d=>d.id);
-   pairType='';sheetGrouped=false;setWorkoutSelection(ids.length===current.days.length?null:ids);
+   pairType='';setWorkoutSelection(ids.length===current.days.length?null:ids);
    render();
    const menu=screen.querySelector('.workout-picker');menu.open=true;menu.querySelector(`[data-workout-pick="${pick}"]`).focus({preventScroll:true});
  }
@@ -2624,14 +2644,13 @@ function render(keepGoals=false){normalize();rawRender(keepGoals===true);screen.
    },
    pinState:highlightState,
    get grouped(){return groupedDays();},
-   get week(){return view==='exercise'?comparisonWeek:0;},
+   get week(){return comparisonWeek;},
    refreshWeekOptions(){
      const control=screen.querySelector('[data-comparison-week]');
-     if(control&&control.options.length!==lastProgramWeek()+1)control.outerHTML=weekFilter();
+     if(control&&control.options.length!==lastProgramWeek()+1)updateWeekControl();
    },
    focusWeek(n){
-     comparisonWeek=n;const control=screen.querySelector('[data-comparison-week]');
-     if(control)control.outerHTML=weekFilter();
+     comparisonWeek=n;updateWeekControl();
    },
    refreshProgramNames,
    refreshWorkoutFilter(){
@@ -2776,13 +2795,15 @@ function firstWeekSummary(e){
  const first=e.progression&&LZProgression.forExercise(e).rows[0].planned.trim();
  return e.progression?'Week 1 · '+(first?first.split('\n').join(' · '):'Not entered'):'';
 }
-function comparisonGrid(e,heading=true,context=''){
- const p=LZProgression.forExercise(e);
- const name=e.name||'Unnamed exercise';
- const title=heading?`<div class="sheet-exercise-name" data-goal="${isGoalExercise(e)}"><strong>${esc(name)}</strong>${roleBadge(e)}<button type="button" data-create-progression="${e.id}" aria-label="Edit progression for ${esc(name)}" title="Edit Progression">${icon('pencil')}</button></div>`:'';
- const bodies=[p,...p.alternatives].map((track,index)=>{
+function emptyTrack(track){return !track.rows.slice(0,track.weeks).some(r=>r.planned.trim()||r.actual.trim());}
+function emptyTrackLabel(track){return emptyTrack(track)?' · '+track.weeks+' empty week'+(track.weeks===1?'':'s'):'';}
+function goalTrackGrid(e){
+ const p=LZProgression.forExercise(e),name=e.name||'Unnamed exercise';
+ const tracks=[p,...p.alternatives].map((track,index)=>{
    const trackName=LZProgression.trackName(p.alternatives,track.id);
-   const label=p.alternatives.length?`<tr class="sheet-track-title" data-track-tint="${index?1+(index-1)%4:0}"><th scope="rowgroup" colspan="3">${esc(trackName)}</th></tr>`:'';
+   const key=e.id+':'+(track.id||0);
+   const hint=index?emptyTrackLabel(track):'';
+   const open=goalTrackState.get(key)??!hint;
    const rows=track.rows.slice(0,track.weeks).map((week,index)=>{
      if(comparisonWeek&&comparisonWeek!==index+1)return '';
      const cells=['planned','actual'].map(field=>{
@@ -2791,9 +2812,9 @@ function comparisonGrid(e,heading=true,context=''){
      }).join('');
      return `<tr><th scope="row">W${index+1}</th>${cells}</tr>`;
    }).join('');
-   return `<tbody>${label}${rows||`<tr><td colspan="3">No week ${comparisonWeek}</td></tr>`}</tbody>`;
+   return `<details data-goal-track="${key}" data-track-tint="${index?1+(index-1)%4:0}" ${open?'open':''}><summary>${esc(trackName)}${index?`<small>${hint}</small>`:''}</summary><table aria-label="${esc(name+' '+trackName)}"><colgroup><col class="grid-week"><col><col></colgroup><thead><tr><th scope="col">Week</th><th scope="col">Scheme</th><th scope="col">Results</th></tr></thead><tbody>${rows||`<tr><td colspan="3">No Week ${comparisonWeek}</td></tr>`}</tbody></table></details>`;
  }).join('');
- return `<div class="comparison-sheet" data-context="${context}" data-sheet-exercise="${e.id}">${title}<table aria-label="${esc(name)} weekly progression"><colgroup><col class="grid-week"><col><col></colgroup><thead><tr><th scope="col">Week</th><th scope="col">Planned Prescription</th><th scope="col">Actual Results</th></tr></thead>${bodies}</table></div>`;
+ return `<div class="comparison-sheet goal-track-grid" data-sheet-exercise="${e.id}">${tracks}</div>`;
 }
 function editComparisonCell(event){
  const el=event.target,{gridEx,gridTrack,gridWeek,gridField}=el.dataset;
@@ -2802,7 +2823,11 @@ function editComparisonCell(event){
  const p=LZProgression.forExercise(exercise),track=Number(gridTrack)?p.alternatives.find(t=>t.id===Number(gridTrack)):p;
  const row=track?.rows[Number(gridWeek)];if(!row)return;
  row[gridField]=el.value;exercise.progression=p;exercise.weeklyPrescription=true;
- if(track.id)exercise.selectedAlternativeId=track.id;
+ if(track.id){
+   exercise.selectedAlternativeId=track.id;
+   const hint=el.closest('[data-goal-track]')?.querySelector('summary small');
+   if(hint)hint.textContent=emptyTrackLabel(track);
+ }
  if(gridField==='planned'){
    if(exercise.sheetDrafts)delete exercise.sheetDrafts[track.id?'alt'+track.id:'main'];
    if(event.type==='change'&&!track.id&&gridWeek==='0')applyWeekToSets(exercise);
@@ -3122,7 +3147,7 @@ function renderWithSheetPosition(){
 }
 function showRelated(e){
  const next=goalFocus===String(e.id)?'':String(e.id);
- resetHighlights();goalFocus=next;renderWithSheetPosition();
+ resetHighlights();goalFocus=next;view=next?'exercise':'workouts';renderWithSheetPosition();
  screen.querySelector('athlete-spreadsheet')?.shadowRoot?.querySelector('[data-related-goal="'+e.id+'"]')?.focus({preventScroll:true});
 }
 function assignRole(e,role,links){
@@ -3630,7 +3655,7 @@ function goalProgressionView() {
     return `<article class="goal-progression-card" data-goal-role="${isGoalExercise(e)}" data-tracks="${1+(p?.alternatives.length||0)}" data-progression-entry="${e.id}" data-context="${highlightState(d,e)}"><header>
       <div class="goal-progress-title"><h3><button type="button" data-toggle-goal-entry aria-expanded="${expanded}" aria-controls="${bodyId}" aria-label="${esc((e.name||'Unnamed exercise')+', '+d.name+' goal progression')}">${icon('chevron-down')}<span>${esc(e.name||'Unnamed exercise')}</span></button></h3><p>${esc(d.name)} · ${roleBadge(e)}</p></div>
       ${progressionEntryActions(e,true)}
-    </header><div id="${bodyId}" class="goal-entry-body" ${expanded?'':'hidden'}>${progressionGoal(e)}${comparisonGrid(e,false)}</div></article>`;
+    </header><div id="${bodyId}" class="goal-entry-body" ${expanded?'':'hidden'}>${progressionGoal(e)}${goalTrackGrid(e)}</div></article>`;
   }).join('')}</div>`;
 }
 
@@ -3725,4 +3750,4 @@ window.addEventListener('lz-cloud-import-complete',async()=>{try{await closeCont
 window.LZShell={navigate,refreshAccount,showMessage,flushContent,closeContent};refreshAccount();if(LZStudent.context().admin&&!LZStudent.context().owner)dashboardChrome();iconify();
 })();
 </script><script src="appearance-settings.js?v=ui-title-case-1"></script>
-<link rel="stylesheet" href="teaching-board.css?v=builder-only"><script src="teaching-board.js?v=ui-title-case-1"></script><link rel="stylesheet" href="athlete-program.css?v=results-grid-1"></body></html>
+<link rel="stylesheet" href="teaching-board.css?v=builder-only"><script src="teaching-board.js?v=compact-views"></script><link rel="stylesheet" href="athlete-program.css?v=compact-views"></body></html>

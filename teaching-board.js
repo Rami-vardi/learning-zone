@@ -103,16 +103,14 @@
       document.querySelectorAll('[data-teaching-launch]').forEach(b=>b.remove());
       if(actor && !panel.open && !pending)resetOwner();return;
     }
-    const bar=document.querySelector('.athlete-whiteboard')||document.querySelector('#student-learning-board [data-account-bar] .actions');
-    document.querySelectorAll('[data-account-bar] [data-teaching-launch]').forEach(b=>{if(b.parentElement!==bar)b.remove();});
-    const top=document.querySelector('.app-topbar');
-    if(bar)top?.querySelector('[data-teaching-launch]')?.remove();
-    install(bar||top,true);
-    document.querySelectorAll('dialog[open]').forEach(d=>{
-      if(d===panel||panel.contains(d))return;
-      if(!d.closest('#student-learning-board') && d.id!=='lz-appearance-dialog' && d.id!=='help-dialog')d.dataset.builderFloating='';
-      install(d.querySelector('.progression-header-actions')||d,true);
-    });
+    const bar=document.querySelector('#student-learning-board .athlete-whiteboard');
+    install(bar,true);
+    const progression=document.querySelector('#student-learning-board .progression-dialog[open] .progression-header-actions');
+    install(progression,true);
+    // Floating builder forms still follow the chosen display scale.
+    for(const dialog of document.querySelectorAll('dialog[open]')){
+      if(dialog!==panel&&!panel.contains(dialog)&&!dialog.closest('#student-learning-board')&&dialog.id!=='lz-appearance-dialog'&&dialog.id!=='help-dialog')dialog.dataset.builderFloating='';
+    }
   }
   new MutationObserver(refresh).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open','aria-current','hidden']});
   for(const name of ['lz-account-change','lz-cloud-session-change'])window.addEventListener(name,refresh);

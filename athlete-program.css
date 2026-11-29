@@ -525,3 +525,17 @@ dialog.goal-link-editor{background:var(--lz-paper,Canvas);color:var(--lz-ink,Can
 #student-learning-board .progression-dialog :is(input,textarea,button,select){font-family:inherit}
 .goal-link-editor h3{font-size:calc(var(--lz-ui-size,.875rem) + .125rem)}
 .goal-link-editor .rank-message{font-size:var(--lz-small-size,.75rem)}
+
+#student-learning-board .athlete-program .mirror-filter-picker .view-options{left:0;right:auto;min-width:min(215px,80vw);width:min(255px,85vw)}
+#student-learning-board .athlete-program .view-options>[data-view-mode]{display:block;width:100%;text-align:left;margin:0;border:0;box-shadow:none}
+#student-learning-board .athlete-program .view-options>[aria-pressed=true]{background:var(--well);font-weight:650}
+#student-learning-board .athlete-program .view-highlights{padding-left:8px;border-left:2px solid var(--card-border)}
+#student-learning-board .athlete-program .view-week{border-top:1px solid var(--card-border);margin-top:4px}
+#student-learning-board .athlete-program .workout-picker .workout-options>label{display:flex;font-weight:normal;padding:3px 4px}
+#student-learning-board .athlete-program .goal-track-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:5px;align-items:start}
+#student-learning-board .athlete-program [data-goal-track]{margin:0;padding:0;min-width:0;border:0}
+#student-learning-board .athlete-program [data-goal-track]>summary{display:list-item;cursor:pointer;padding:3px 6px;border-radius:4px;font-weight:600;background:var(--track-band,var(--well));color:var(--track-ink,var(--nav-ink))}
+#student-learning-board .athlete-program [data-goal-track]>summary small{font-weight:400}
+#student-learning-board .athlete-program .goal-track-grid .grid-cell :is(textarea),#student-learning-board .athlete-program .goal-track-grid .grid-cell::after{padding:2px 4px;min-height:1.6em;line-height:1.3}
+#student-learning-board .athlete-program .workout-filter>summary[data-view-toggle]{max-width:none}
+#student-learning-board .athlete-program .view-week{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px;white-space:nowrap}

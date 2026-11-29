@@ -39,7 +39,7 @@ async function open(owner,options={}){
  }
  if(conflict){state='conflict';message=conflictError().message;}
  else if(offline){state='offline';message=dirty?'Offline, Changes pending':'Offline, Showing This Computer’s Copy';}
- else if(dirty){state='pending';message='Saving…';}else message='Saved online';
+ else if(dirty){state='pending';message='Saving…';}else message='Saved Online';
  cache();
  async function flush(){
   clearTimeout(timer);timer=null;if(readonly)return;if(dirty)assertActor();if(conflict)throw conflictError();
@@ -56,10 +56,10 @@ async function open(owner,options={}){
     else{offline=!e.status||e.status>=500;cache();setState(offline?'offline':'error',offline?'Offline, Changes pending':'Changes Not Saved. Your pending work is preserved.',e);}
     throw e;
    }
-  }setState('saved','Saved online');})();
+  }setState('saved','Saved Online');})();
   try{await active;}finally{active=null;}
  }
- function set(next){assertActor();if(purgeActive)throw Error('Wait for Empty trash to finish before editing this collection.');if(readonly)throw Error('Shared reference boards are read-only. Duplicate a board into your private boards to edit it.');const validated=documentValue(next);if(JSON.stringify(validated).length>8e6)throw Error('Your whiteboard collection is too large. Export or simplify a board before continuing.');value=validated;dirty=!same(value,base);cache();setState(conflict?'conflict':dirty?'pending':'saved',conflict?conflictError().message:dirty?'Saving…':'Saved online');clearTimeout(timer);if(dirty&&!conflict)timer=setTimeout(()=>flush().catch(()=>{}),350);return true;}
+ function set(next){assertActor();if(purgeActive)throw Error('Wait for Empty trash to finish before editing this collection.');if(readonly)throw Error('Shared reference boards are read-only. Duplicate a board into your private boards to edit it.');const validated=documentValue(next);if(JSON.stringify(validated).length>8e6)throw Error('Your whiteboard collection is too large. Export or simplify a board before continuing.');value=validated;dirty=!same(value,base);cache();setState(conflict?'conflict':dirty?'pending':'saved',conflict?conflictError().message:dirty?'Saving…':'Saved Online');clearTimeout(timer);if(dirty&&!conflict)timer=setTimeout(()=>flush().catch(()=>{}),350);return true;}
  async function emptyTrash(options={}){
   assertActor();if(readonly)throw Error('Only the owner can empty this Trash.');if(purgeActive)throw Error('Empty trash is already in progress.');
   const expected=options.expectedTrash==null?null:clone(options.expectedTrash),selectedBoard=options.boardId||null;
@@ -73,12 +73,12 @@ async function open(owner,options={}){
    if(!same(expected,currentTrash))throw changed();
    const next=clone(online);if(selectedBoard){const target=next.boards.find(b=>b.id===selectedBoard);target.sheetTrash=[];if(Object.hasOwn(target,'trashSheets'))target.trashSheets=[];}else next.trash=[];
    setState('saving','Emptying Trash…');
-   try{const saved=await api('content-set',{value:next,revision:Number(latest.revision)||0});assertActor();revision=Number(saved.revision);value=next;base=clone(next);dirty=false;conflict=false;remote=null;offline=false;cache();setState('saved','Saved online');return clone(value);}
+   try{const saved=await api('content-set',{value:next,revision:Number(latest.revision)||0});assertActor();revision=Number(saved.revision);value=next;base=clone(next);dirty=false;conflict=false;remote=null;offline=false;cache();setState('saved','Saved Online');return clone(value);}
    catch(e){if(e.status===409)e=changed();setState('error','Trash was not emptied. Review the current items and try again.',e);throw e;}
   })();
   try{return await purgeActive;}finally{purgeActive=null;}
  }
- async function reloadOnline(){if(purgeActive)throw Error('Wait for Empty trash to finish before refreshing this collection.');clearTimeout(timer);timer=null;assertActor();if(active)try{await active;}catch{}assertActor();const latest=await api('content-get');assertActor();if(dirty||conflict)recoveryDraft={value:clone(value),base:clone(base),revision,savedAt:new Date().toISOString()};value=documentValue(latest.value);base=clone(value);revision=Number(latest.revision)||0;dirty=false;conflict=false;remote=null;offline=false;cache();setState('saved','Saved online');return clone(value);}
+ async function reloadOnline(){if(purgeActive)throw Error('Wait for Empty trash to finish before refreshing this collection.');clearTimeout(timer);timer=null;assertActor();if(active)try{await active;}catch{}assertActor();const latest=await api('content-get');assertActor();if(dirty||conflict)recoveryDraft={value:clone(value),base:clone(base),revision,savedAt:new Date().toISOString()};value=documentValue(latest.value);base=clone(value);revision=Number(latest.revision)||0;dirty=false;conflict=false;remote=null;offline=false;cache();setState('saved','Saved Online');return clone(value);}
  function newid(){return globalThis.crypto?.randomUUID?.()||'recovered-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);}
  function copyBoard(original){const b=clone(original),ids=new Map();b.id=newid();b.name=(String(b.name||'Whiteboard').slice(0,175)+' (Recovered Copy)');delete b.deletedAt;b.updatedAt=new Date().toISOString();for(const s of [...b.sheets,...(b.sheetTrash||b.trashSheets||[])]){const old=s.id;s.id=newid();ids.set(old,s.id);}b.activeSheetId=ids.get(b.activeSheetId)||b.sheets[0]?.id;return b;}
  async function recoverAsCopy(){if(purgeActive)throw Error('Wait for Empty trash to finish before recovering this collection.');clearTimeout(timer);timer=null;assertActor();if(readonly)throw Error('Only the teacher can edit shared reference boards.');if(active)try{await active;}catch{}assertActor();const draft=recoveryDraft||{value:clone(value),base:clone(base),revision},latest=await api('content-get');assertActor();const online=documentValue(latest.value),baseline=new Map([...draft.base.boards,...draft.base.trash].map(b=>[b.id,b]));const changed=[...draft.value.boards,...draft.value.trash].filter(b=>!same(b,baseline.get(b.id))).map(copyBoard);if(!changed.length)throw Error('There are no changed boards to recover as a separate copy.');if(online.boards.length+online.trash.length+changed.length>100)throw Error('There are too many boards to recover automatically. Export your pending work first.');recoveryDraft=clone(draft);base=clone(online);value={...online,boards:[...online.boards,...changed]};revision=Number(latest.revision)||0;dirty=true;conflict=false;remote=null;offline=false;cache();setState('pending','Saving Recovered Copies…');await flush();return clone(value);}

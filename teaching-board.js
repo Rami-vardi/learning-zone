@@ -3,7 +3,7 @@
   const panel = document.createElement('dialog');
   panel.className = 'teaching-dialog';
   panel.setAttribute('aria-labelledby','teaching-title');
-  panel.innerHTML = '<header><h2 id="teaching-title">Teaching whiteboard</h2><button data-expand>Maximize</button><button data-return>Back to builder</button></header><div class="teaching-host"></div>';
+  panel.innerHTML = '<header><h2 id="teaching-title">Teaching Whiteboard</h2><button data-expand>Maximize</button><button data-return>Back To Builder</button></header><div class="teaching-host"></div>';
   document.body.append(panel);
   const host = panel.querySelector('.teaching-host');
   const expand = panel.querySelector('[data-expand]');
@@ -22,7 +22,7 @@
   }
   function maximize(full) {
     panel.dataset.expanded = String(full);
-    expand.textContent = full ? 'Restore size' : 'Maximize';
+    expand.textContent = full ? 'Restore Size' : 'Maximize';
     expand.setAttribute('aria-pressed',String(full));
   }
   expand.onclick = () => { saveSize();maximize(panel.dataset.expanded !== 'true');saveSize(); };
@@ -93,7 +93,7 @@
   function install(parent,first=false) {
     if(!parent||parent.querySelector(':scope > [data-teaching-launch]'))return;
     const button=document.createElement('button');button.type='button';button.dataset.teachingLaunch='';
-    button.title='Teaching whiteboard';button.setAttribute('aria-label',button.title);button.setAttribute('aria-haspopup','dialog');button.innerHTML=symbol+'<span>Whiteboard</span>';
+    button.title='Teaching Whiteboard';button.setAttribute('aria-label',button.title);button.setAttribute('aria-haspopup','dialog');button.innerHTML=symbol+'<span>Whiteboard</span>';
     button.onpointerdown=e=>{if(e.button===0){focusBeforeButton=document.activeElement?.shadowRoot?.activeElement||document.activeElement;e.preventDefault();}};
     button.onclick=()=>open(button);if(first)parent.prepend(button);else parent.append(button);
   }

@@ -158,12 +158,16 @@
 #workout-sheet .wp-name textarea::placeholder{color:#dae4ef}
 @media(max-width:650px){#workout-sheet .wp-unit{flex-basis:min(86vw,370px)}}
 #workout-sheet tbody td.wp-name{vertical-align:middle;text-align:center}
-#workout-sheet .wp-name-wrap{position:relative;display:block;padding-inline:12px}
+#workout-sheet .wp-name-wrap{position:relative;display:block;padding-inline:12px;container-type:inline-size}
+/* Scale the name within its available space after reserving room for the controls. */
+#workout-sheet .wp-name-wrap .wp-box{
+ font-size:clamp(calc(var(--lz-ui-size,.875rem) - .09rem),calc(var(--lz-ui-size,.875rem) - .20rem + 2.5cqi),var(--lz-ui-size,.875rem));
+}
 #workout-sheet .wp-name-wrap>button.wp-grip{position:absolute;left:0;top:50%;transform:translateY(-50%);min-width:12px;width:12px;padding:0}
 #workout-sheet .wp-name-wrap textarea,#workout-sheet .wp-name-wrap .wp-box::after{text-align:center;padding:2px 0}
 #workout-sheet table th:first-child{text-align:center}
 #workout-sheet .wp-role-picker{position:relative;display:inline-flex;align-items:center;max-width:calc(100% - 2px);margin:0 auto 3px;cursor:pointer}
-#workout-sheet .wp-role-picker .role-badge{display:inline-flex;align-items:center;gap:2px;min-width:0;border-radius:8px;padding:1px 4px;background:var(--badge-bg);color:var(--badge-ink);font:500 var(--lz-small-size,.75rem)/1.35 var(--builder-font,system-ui,sans-serif)}
+#workout-sheet .wp-role-picker .role-badge{display:inline-flex;align-items:center;gap:2px;min-width:0;border-radius:8px;padding:1px 4px;background:var(--badge-bg);color:var(--badge-ink);font:500 calc(var(--lz-small-size,.75rem) - .0625rem)/1.2 var(--builder-font,system-ui,sans-serif)}
 #workout-sheet .role-badge svg{flex:none;width:11px;height:11px}
 #workout-sheet .role-badge span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #workout-sheet .wp-name .wp-role{position:absolute;inset:0;width:100%;height:100%;max-width:none;opacity:0;margin:0;padding:0;cursor:pointer}
@@ -179,3 +183,20 @@
 #workout-sheet .wp-name[data-linked]:has([data-badge=Secondary]){background:var(--bg-Secondary);color:var(--ink-Secondary)}
 #workout-sheet .wp-name[data-linked]:has([data-badge=Tertiary]){background:var(--bg-Tertiary);color:var(--ink-Tertiary)}
 #workout-sheet .wp-role-picker :is([data-badge=Secondary],[data-badge=Tertiary]) span{white-space:normal;overflow-wrap:anywhere}
+
+#workout-sheet .wp-unit{flex-basis:245px}
+#workout-sheet .wp-unit[data-alt-open]{flex-basis:360px}
+#workout-sheet .wp-tools .wp-alt-toggle{margin-left:auto;padding:2px 5px;color:var(--focus);font:600 var(--lz-small-size,.75rem)/1.4 var(--builder-font)}
+#workout-sheet .wp-alt-toggle::after{content:'▸';margin-left:3px}
+#workout-sheet .wp-alt-toggle[aria-expanded=true]::after{content:'▾'}
+#workout-sheet .wp-tools .wp-delete-day{margin-left:0}
+#workout-sheet .wp-paired-week{display:grid;grid-template-columns:var(--week-columns);align-items:stretch;gap:0;padding:0}
+#workout-sheet .wp-paired-week+.wp-paired-week{border-top:1px solid color-mix(in srgb,var(--line) 42%,transparent)}
+#workout-sheet .wp-scheme-entry{display:flex;align-items:start;gap:3px;min-width:0;padding:2px}
+#workout-sheet .wp-result-entry{border-left:1px solid var(--line);background:color-mix(in srgb,var(--band) 45%,var(--paper))}
+#workout-sheet .wp-scheme-draft{width:100%}
+#workout-sheet .wp-role-picker :is([data-badge=Secondary],[data-badge=Tertiary]) span{overflow-wrap:normal}
+@media(max-width:650px){#workout-sheet .wp-unit{flex-basis:min(90vw,390px)}#workout-sheet .wp-unit[data-alt-open]{flex-basis:max(375px,92vw)}}
+#workout-sheet .wp-week-line .wp-result-entry textarea,#workout-sheet .wp-week-line .wp-result-entry::after{padding:2px 4px}
+#workout-sheet .wp-name-wrap:not(:has(.wp-goal-link)){padding-right:2px}
+#workout-sheet .wp-alternative .wp-week-line textarea{min-height:0}

@@ -43,7 +43,7 @@ function unavailable(value){const id=youtubeId(value),entries=root.LZExerciseUna
 function excludedVideo(record,value){const key=canonicalMediaUrl(value);return (correction(record)?.excludeVideos||[]).some(url=>canonicalMediaUrl(url)===key);}
 function browseKey(record){const alias=correction(record)?.browseAs;if(alias)return alias;if(record?.provider!=='core')return record?.id;return root.LZIdentity?.resolve(record)?.id||record.id;}
 // Collections are browsing descriptors. Never rewrite an exercise identity or saved record.
-const categories=[['all','All exercises'],['weightlifting','Weightlifting'],['gymnastics','Gymnastics'],['weights','External Weights'],['bodyweight','Bodyweight'],['jumps','Jumps and Plyometrics'],['mobility','Mobility and Warm Up'],['conditioning','Conditioning']];
+const categories=[['all','All Exercises'],['weightlifting','Weightlifting'],['gymnastics','Gymnastics'],['weights','External Weights'],['bodyweight','Bodyweight'],['jumps','Jumps And Plyometrics'],['mobility','Mobility And Warm Up'],['conditioning','Conditioning']];
 const collectionIds=new Set(categories.map(([id])=>id).filter(id=>id!=='all'));
 function memberships(record,classification){
  const e=record||{};

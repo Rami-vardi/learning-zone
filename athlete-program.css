@@ -97,7 +97,7 @@ html:has(#student-learning-board:not([hidden]) .athlete-program){--lz-fit-scale:
 }
 
 #student-learning-board .athlete-program {
-  --builder-font: "Builder Inter", system-ui, sans-serif;
+  --builder-font: "Source Sans 3", system-ui, sans-serif;
   --card-border: light-dark(#cbd8e6,#3d505c);
   --card-shadow: 0 2px 5px light-dark(#1f3a5a15,#0004);
   --nav-ink: light-dark(#303f5d,#d7e4f4);
@@ -519,7 +519,9 @@ dialog.goal-link-editor{background:var(--lz-paper,Canvas);color:var(--lz-ink,Can
 .goal-link-editor .rank-message:empty{display:none}
 .goal-link-editor select[aria-invalid=true]{border-color:light-dark(#a0432e,#f3ae93)}
 
-#student-learning-board .athlete-program .athlete-training:has(athlete-spreadsheet){
-  --builder-font:"Source Sans 3",system-ui,sans-serif;
-  font-family:var(--builder-font);
+#student-learning-board .progression-dialog,dialog.goal-link-editor{
+ font-family:"Source Sans 3",system-ui,sans-serif;font-size:var(--lz-ui-size,.875rem);
 }
+#student-learning-board .progression-dialog :is(input,textarea,button,select){font-family:inherit}
+.goal-link-editor h3{font-size:calc(var(--lz-ui-size,.875rem) + .125rem)}
+.goal-link-editor .rank-message{font-size:var(--lz-small-size,.75rem)}

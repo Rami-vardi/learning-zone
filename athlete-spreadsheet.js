@@ -2,6 +2,8 @@
   'use strict';
 
 
+  const expandedAlternatives=new WeakSet();
+
   // Sheet cells and the progression dialog use the same planned and actual rows.
   function sheetExercise(exercise,api){
     const model=window.LZProgression;
@@ -74,7 +76,14 @@
     }
     return {
       id:'e'+exercise.id,source:exercise,track,tag,
-      hasDraft(key){const t=track(key),draft=exercise.sheetDrafts?.[tag(key)];return !!draft&&read(key)!==display(t,key);},
+      hasDraft(key){
+        const t=track(key),draft=exercise.sheetDrafts?.[tag(key)];
+        if(!draft||read(key)===display(t,key))return false;
+        const raw=read(key);
+        if(t&&/^\s*week +1\s*:?\s*$/i.test(raw)&&!t.rows[0].planned)return false;
+        const parsed=parse(raw);
+        return !!(parsed.issue||parsed.pending||!t||[...parsed.weeks].some(([n,value])=>n>t.weeks||value!==(t.rows[n-1]?.planned||'')));
+      },
       get goal(){return api.isGoalExercise(exercise);},
       get name(){return exercise.name;},set name(value){exercise.name=value;delete exercise.exerciseId;api.schedule();},
 
@@ -101,15 +110,17 @@
 class AthleteSpreadsheet extends HTMLElement {
   disconnectedCallback(){this.observer?.disconnect();}
   focusPrescription(id,key){
+    const row=this.shadowRoot?.querySelector('[data-row="e'+id+'"]');
+    if(key==='alternative')row?.closest('.wp-unit')?.querySelector('.wp-alt-toggle[aria-expanded="false"]')?.click();
     const area=this.shadowRoot?.querySelector('[data-week-id="e'+id+'-'+key+'"],[data-track-ex="e'+id+'"][data-track-key="'+key+'"] textarea');
     if(area)area.focus({preventScroll:true});
   }
   mount(athlete,api){
     const shadow=this.attachShadow({mode:'open'});
-    shadow.innerHTML="<link rel=\"stylesheet\" href=\"athlete-sheet.css?v=source-sans3\"><div id=\"workout-sheet\">\n  <div data-placement hidden></div>\n  <div data-workouts></div>\n  <span class=\"wp-sr\" role=\"status\" aria-live=\"polite\" data-status></span>\n</div>\n";
+    shadow.innerHTML="<link rel=\"stylesheet\" href=\"athlete-sheet.css?v=results-grid-1\"><div id=\"workout-sheet\">\n  <div data-placement hidden></div>\n  <div data-workouts></div>\n  <span class=\"wp-sr\" role=\"status\" aria-live=\"polite\" data-status></span>\n</div>\n";
     const root=shadow.querySelector('#workout-sheet'),stage=root.querySelector('[data-workouts]');
     const style=shadow.querySelector('link');if(!style.sheet){root.style.visibility='hidden';style.onload=style.onerror=()=>root.style.removeProperty('visibility');}
-  const fields=['name','weeks','alternative'],heads=['Exercise','Scheme','Alt. prog.'];
+  const fields=['name','weeks','results','alternative'],heads=['Exercise','Scheme','Results','Alt. Prog.'];
   const days=athlete.days.slice();
   const schedule=days.map((_,index)=>index);
   const workouts=days.map(day=>day.exercises.map(exercise=>sheetExercise(exercise,api)));
@@ -190,21 +201,39 @@ class AthleteSpreadsheet extends HTMLElement {
       }else if(ev.key==='Enter'){ev.preventDefault();openMenu.accept();}else if(ev.key==='Escape'){ev.preventDefault();dismiss();}
     });
   }
-  function applyWidths(part,widths){
-    part.style.flex='0 0 '+(widths.reduce((a,b)=>a+b,0)+2)+'px';
-    part.querySelectorAll('col').forEach((col,i)=>col.style.width=widths[i]+'px');
+  function columnWidths(day,open){
+    let canonical=day.sheetWidths||[26,29,23,22];
+    if(canonical.length===3){
+      const [name,scheme,alternative]=canonical;
+      canonical=[name,scheme*.55,scheme*.45,alternative];
+    }
+    if(open)return canonical;
+    const [name,scheme,results,alternative]=canonical;
+    const factor=1+alternative/(scheme+results);
+    return [name,scheme*factor,results*factor];
+  }
+  function applyWidths(part,widths,custom){
+    const total=widths.reduce((a,b)=>a+b,0);
+    if(custom)part.style.flex='0 0 '+(total+2)+'px';
+    part.style.setProperty('--week-columns','minmax(0,'+widths[1]+'fr) minmax(0,'+widths[2]+'fr)');
+    part.querySelectorAll('col').forEach((col,i)=>col.style.width=(100*widths[i]/total)+'%');
   }
   function resizer(d,column){
     const handle=el('button','wp-resize');handle.type='button';handle.dataset.resize=column;
     handle.title=column<0?'Resize workout table':'Resize '+heads[column];handle.setAttribute('aria-label',handle.title);
     const part=()=>handle.closest('.wp-unit');
     function widths(){
-      const th=[...part().querySelectorAll('th')];return th.length?th.map(h=>h.getBoundingClientRect().width):[.28,.44,.28].map(f=>part().clientWidth*f);
+      const th=[...part().querySelectorAll('th')];return th.length?th.map(h=>h.getBoundingClientRect().width):columnWidths(days[d],expandedAlternatives.has(days[d])).map((w,_,all)=>part().clientWidth*w/all.reduce((a,b)=>a+b,0));
     }
     function adjust(initial,dx){
       const total=initial.reduce((a,b)=>a+b);
       const next=initial.map((w,i)=>Math.max(65,Math.min(1800,Math.round(column<0?w*(total+dx)/total:w+(i===column?dx:0)))));
-      days[d].sheetWidths=next;applyWidths(part(),next);
+      if(next.length===4)days[d].sheetWidths=next;
+      else{
+        const [,s,r,a]=columnWidths(days[d],true),fraction=a/(s+r+a);
+        days[d].sheetWidths=[next[0],next[1]*(1-fraction),next[2]*(1-fraction),(next[1]+next[2])*fraction];
+      }
+      applyWidths(part(),next,true);
     }
     let start;
     handle.onpointerdown=ev=>{if(ev.button!==0)return;ev.preventDefault();dismiss();start={x:ev.clientX,widths:widths()};handle.setPointerCapture(ev.pointerId);};
@@ -225,12 +254,12 @@ class AthleteSpreadsheet extends HTMLElement {
       if(week&&lines.length&&week>lines.length)cell.append(el('small','wp-missing-week','No week '+week));
     }
   }
-  function focusTrack(e,key,i){
+  function focusTrack(e,key,i,result=false){
     const cell=stage.querySelector('[data-track-ex="'+e.id+'"][data-track-key="'+key+'"]');
     if(!cell)return;
     const target=i??Math.min(Math.max(0,api.week-1),Math.max(0,cell.querySelectorAll('.wp-week-line').length-1));
     if(api.week&&api.week!==target+1){api.focusWeek(target+1);applyWeekFilter();}
-    (cell.querySelector('[data-index="'+target+'"] textarea')||cell.querySelector('textarea'))?.focus({preventScroll:true});
+    (cell.querySelector('[data-index="'+target+'"] '+(result?'[data-result-week]':'textarea'))||cell.querySelector('textarea'))?.focus({preventScroll:true});
   }
   function saveTrack(e,key){
     if(e.source.sheetDrafts)delete e.source.sheetDrafts[e.tag(key)];
@@ -252,9 +281,13 @@ class AthleteSpreadsheet extends HTMLElement {
   }
   function drawWeeks(e,key,td){
     const cell=el('div','wp-track');cell.dataset.trackEx=e.id;cell.dataset.trackKey=key;td.append(cell);
-    if(e.hasDraft(key)){
-      editor(e,key,cell);
-      return;
+    const draft=e.hasDraft(key);
+    if(draft){
+      const legacy=el('div','wp-scheme-draft');editor(e,key,legacy);cell.append(legacy);
+      legacy.addEventListener('change',()=>requestAnimationFrame(()=>{
+        if(cell.isConnected&&!e.hasDraft(key)){cell.remove();drawWeeks(e,key,td);applyWeekFilter();}
+      }));
+      if(key!=='weeks')return;
     }
     const track=e.track(key);
     const count=track?.weeks||1;
@@ -263,10 +296,50 @@ class AthleteSpreadsheet extends HTMLElement {
       row.dataset.index=i;
       num.inputMode='numeric';num.value=String(i+1);num.setAttribute('aria-label','Week number');num.dataset.weekNumber='';
       let labelRemoved=!!track?.rows[i]?.sheetHideWeek;
-      chip.append(trackHandle(e,key,i),num);chip.hidden=!track||labelRemoved;
+      chip.append(trackHandle(e,key,i),num);chip.hidden=labelRemoved;
       area.rows=1;area.value=track?.rows[i]?.planned||'';area.dataset.weekId=e.id+'-'+key;
       labelWeekField(area,e,key,i);
-      area.placeholder=track?'':'Week 1';box.dataset.copy=area.value||area.placeholder;box.append(area);row.append(chip,box);cell.append(row);
+      box.dataset.copy=area.value;box.append(area);
+      if(key==='weeks'){
+        const scheme=el('div','wp-scheme-entry');scheme.append(chip,box);if(draft){box.hidden=true;}
+        row.classList.add('wp-paired-week');row.append(scheme);
+        const resultBox=el('div','wp-box wp-result-entry'),result=el('textarea');
+        result.rows=1;result.dataset.resultWeek=i;result.dataset.resultEx=e.id;result.value=track.rows[i].actual;
+        resultBox.dataset.copy=result.value;labelWeekField(result,e,key,i);
+        let completed=false;
+        result.oninput=event=>{
+          if(!event.isComposing){
+            // The shared Week chip labels both entries. Accept a typed prefix in either field.
+            const heading=/^week +\d+ *: */i;
+            if(heading.test(result.value))result.value=result.value.replace(heading,'');
+            else if(!completed&&result.value.toLowerCase()==='we'){
+              result.value='';completed=true;
+            }else if(completed&&/^ek *\d{0,2} *: */i.test(result.value)){
+              result.value=result.value.replace(/^ek *\d{0,2} *: */i,'');completed=false;
+            }else if(completed&&result.value&&!/^e(?:k(?: *\d{0,2})? *)?$/i.test(result.value)){
+              if(/^[a-z]/i.test(result.value))result.value='we'+result.value;
+              completed=false;
+            }
+          }
+          resultBox.dataset.copy=result.value;
+          e.track('weeks',true).rows[i].actual=result.value;
+          api.schedule();
+        };
+        result.onkeydown=ev=>{
+          if(ev.isComposing||ev.key!=='Enter'||ev.shiftKey)return;
+          ev.preventDefault();
+          const t=e.track('weeks');
+          if(i+1>=t.weeks){
+            if(t.weeks>=52){status('Maximum 52 weeks.');return;}
+            model.setWeeks(e.track('weeks',true),t.weeks+1);
+            api.refreshWeekOptions();api.schedule();render();
+          }
+          focusTrack(e,'weeks',i+1,true);
+        };
+        result.addEventListener('paste',ev=>pasteWeeks(ev,true));
+        resultBox.append(result);row.append(resultBox);
+      }else row.append(chip,box);
+      cell.append(row);
       let expanded=false,startedEmpty=!area.value;
       function input(){
         if(!area.value)startedEmpty=true;
@@ -341,7 +414,9 @@ class AthleteSpreadsheet extends HTMLElement {
         if(j===i)return;
         weekChange(e,key,t=>{t.rows.splice(j,0,t.rows.splice(i,1)[0]);});render();focusTrack(e,key,j);
       };
-      area.addEventListener('paste',ev=>{
+      area.addEventListener('paste',ev=>pasteWeeks(ev,false));
+      function pasteWeeks(ev,result){
+        const field=result?'actual':'planned';
         const text=ev.clipboardData.getData('text/plain').replace(/\r\n?/g,'\n').trimEnd();
         if(!/^\s*week\s+[+-]?\d+\s*:/i.test(text))return;
         ev.preventDefault();
@@ -366,20 +441,22 @@ class AthleteSpreadsheet extends HTMLElement {
         }
         const current=e.track(key),replaced=[];
         for(const [number,plan] of plans){
-          const old=current?.rows[number-1]?.planned;
+          const old=current?.rows[number-1]?.[field];
           if(old&&old!==plan)replaced.push(number);
         }
         if(replaced.length&&(plans.size>1||week!==i+1)&&
-           !window.confirm('Replace existing prescriptions for '+(replaced.length===1?'week ':'weeks ')+replaced.join(', ')+'?'))return;
-        weekChange(e,key,t=>{
+           !window.confirm('Replace existing '+(result?'results':'prescriptions')+' for '+(replaced.length===1?'week ':'weeks ')+replaced.join(', ')+'?'))return;
+        const put=t=>{
           model.setWeeks(t,Math.max(t.weeks,...plans.keys()));
           for(const [number,plan] of plans){
-            t.rows[number-1].planned=plan;
-            delete t.rows[number-1].sheetHideWeek;
+            t.rows[number-1][field]=plan;
+            if(!result)delete t.rows[number-1].sheetHideWeek;
           }
-        });
-        render();focusTrack(e,key,plans.keys().next().value-1);
-      });
+        };
+        if(result){put(e.track(key,true));api.refreshWeekOptions();api.schedule();}
+        else weekChange(e,key,put);
+        render();focusTrack(e,key,plans.keys().next().value-1,result);
+      }
     }
   }
   function trackDestination(x,y,source){
@@ -464,7 +541,7 @@ class AthleteSpreadsheet extends HTMLElement {
     area.setAttribute('aria-label',(e.name||'Unnamed exercise')+', '+heads[fields.indexOf(key)]+(e.goal&&key==='name'?', goal exercise':''));
   }
   function labelWeekField(area,e,key,index){
-    area.setAttribute('aria-label',(e.name||'Exercise')+' '+(key==='weeks'?'main progression':'alternative')+' week '+(index+1));
+    area.setAttribute('aria-label',(e.name||'Exercise')+' '+(area.hasAttribute('data-result-week')?'results':key==='weeks'?'main progression':'alternative')+' week '+(index+1));
   }
   function editor(e,key,parent){
     const box=el('div','wp-box'),area=el('textarea'),hasWeeks=weeklyField(key);area.rows=1;
@@ -515,7 +592,7 @@ class AthleteSpreadsheet extends HTMLElement {
     const toolbar=el('div','wp-track-toolbar'),chooser=el('select','wp-alt-select'),alternatives=e.alternatives;
     chooser.setAttribute('aria-label',e.name+' alternative track');
     for(const t of alternatives)chooser.add(new Option(model.trackName(alternatives,t.id),String(t.id)));
-    chooser.add(new Option('Add alternative','new'));chooser.value=String(e.alternativeId);
+    chooser.add(new Option('Add Alternative','new'));chooser.value=String(e.alternativeId);
     chooser.onchange=()=>{e.selectAlternative(chooser.value==='new'?'new':Number(chooser.value));render();focusTrack(e,'alternative');};
     const label=el('span','wp-alt-label','Alt '+(chooser.selectedIndex+2));label.setAttribute('aria-hidden','true');
     const wrap=el('div','wp-alt-control');wrap.append(chooser,label);toolbar.append(trackHandle(e,'alternative',null),wrap);
@@ -550,24 +627,31 @@ class AthleteSpreadsheet extends HTMLElement {
     trash.title='Delete '+workoutName(d);
     trash.setAttribute('aria-label',trash.title);
     trash.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>';
-    tools.append(trash,resizer(d,-1));part.append(tools);
+    const open=expandedAlternatives.has(days[d]);
+    const toggle=button('Alt. Prog.',()=>{
+      if(open)expandedAlternatives.delete(days[d]);else expandedAlternatives.add(days[d]);
+      render();stage.querySelector('[data-workout="'+d+'"] .wp-alt-toggle')?.focus({preventScroll:true});
+    });
+    toggle.classList.add('wp-alt-toggle');toggle.setAttribute('aria-expanded',String(open));
+    toggle.setAttribute('aria-label',(open?'Hide':'Show')+' Alternative Progressions for '+workoutName(d));
+    part.toggleAttribute('data-alt-open',open);tools.append(toggle,trash,resizer(d,-1));part.append(tools);
     const addExercise=button('+ Exercise',()=>api.addExercise(days[d]));
     addExercise.classList.add('wp-add-exercise');addExercise.setAttribute('aria-label','Add exercise to '+workoutName(d));
     if(!workouts[d].length){part.append(addExercise);return part;}
     const table=el('table');table.setAttribute('aria-label',workoutName(d)+' weekly progression');
-    const cg=el('colgroup');[29,42,29].forEach(w=>{const c=el('col');c.style.width=w+'%';cg.append(c);});table.append(cg);
-    const head=table.createTHead().insertRow();heads.forEach((txt,i)=>{
+    const cg=el('colgroup');const columns=open?fields:fields.slice(0,3);columns.forEach(()=>cg.append(el('col')));table.append(cg);
+    const head=table.createTHead().insertRow();columns.forEach((key,i)=>{const txt=heads[i];
       const th=el('th');th.scope='col';th.setAttribute('aria-label',txt);
       th.append(el('span','',txt));
       th.append(resizer(d,i));head.append(th);
     });
     const body=table.createTBody();workouts[d].forEach(e=>{const tr=body.insertRow();tr.dataset.row=e.id;tr.dataset.context=api.pinState(days[d],e.source);if(e.goal)tr.dataset.goal='';
-      fields.forEach(key=>{const td=tr.insertCell();if(key==='name'){td.className='wp-name';const wrap=el('div','wp-name-wrap');wrap.append(grip(e.id));td.append(wrap);editor(e,key,wrap);
+      columns.filter(key=>key!=='results').forEach(key=>{const td=tr.insertCell();if(key==='name'){td.className='wp-name';const wrap=el('div','wp-name-wrap');wrap.append(grip(e.id));td.append(wrap);editor(e,key,wrap);
         const picker=el('span','wp-role-picker');td.append(picker);drawRole(e,picker);
         }else if(key==='alternative'){
         alternativeCell(td,e);
       }else{
-        drawWeeks(e,key,td);
+        td.colSpan=2;drawWeeks(e,key,td);
       }});});
     part.append(table,addExercise);return part;
   }
@@ -627,7 +711,7 @@ class AthleteSpreadsheet extends HTMLElement {
     if(!shown.length){stage.replaceChildren(el('p','wp-empty',schedule.length?'Choose a workout above.':'Add a day to start your program.'));return;}
     stage.replaceChildren(...shown.map(d=>{
       const part=unit(d);
-      if(days[d].sheetWidths)applyWidths(part,days[d].sheetWidths);
+      applyWidths(part,columnWidths(days[d],expandedAlternatives.has(days[d])),!!days[d].sheetWidths);
       return part;
     }));
     if(shown.length===1)stage.firstElementChild.style.minWidth='100%';
@@ -654,24 +738,24 @@ class AthleteSpreadsheet extends HTMLElement {
   function openPlacement(id){
     dismiss();const {d,whole}=details(id);placement.replaceChildren();placement.hidden=false;
     placement.append(el('strong','',itemName(id)));
-    const select=el('select'),label=el('label','',whole?'Swap with':'Move to');
+    const select=el('select'),label=el('label','',whole?'Swap With':'Move To');
     schedule.forEach(dest=>{if(whole&&(dest===d||(api.grouped&&days[dest].type!==days[d].type)))return;const opt=el('option','',dayName(dest)+' · '+workoutName(dest));opt.value=dest;select.append(opt);});
     if(!whole)select.value=d;label.append(select);placement.append(label);
     const pos=el('select'),posLabel=el('label','','Position');posLabel.append(pos);
-    function positions(){pos.replaceChildren();const end=el('option','','At end');end.value='';pos.append(end);
+    function positions(){pos.replaceChildren();const end=el('option','','At End');end.value='';pos.append(end);
       for(const e of workouts[Number(select.value)])if(e.id!==id){const opt=el('option','','Before '+e.name);opt.value=e.id;pos.append(opt);}}
     if(!whole){positions();select.addEventListener('change',positions);placement.append(posLabel);}
     const done=()=>{placement.hidden=true;root.querySelector('[data-grip="'+id+'"]')?.focus({preventScroll:true});};
-    const move=button(whole?'Swap days':'Move',()=>{relocate(id,Number(select.value),pos.value,false,whole);done();});move.disabled=whole&&!select.options.length;placement.append(move);
+    const move=button(whole?'Swap Days':'Move',()=>{relocate(id,Number(select.value),pos.value,false,whole);done();});move.disabled=whole&&!select.options.length;placement.append(move);
     if(!whole){
       const exercise=workouts[d].find(entry=>entry.id===id).source;
-      placement.append(button('Exercise settings',()=>{done();api.editExerciseSettings(exercise);}),button('Edit progression',()=>{done();api.openProgression(exercise.id);}),
-        button('Add alternative progression',()=>{done();api.openProgression(exercise.id,true);}),
-        button('Delete exercise',()=>{done();api.removeExercise(days[d],exercise);}));
+      placement.append(button('Exercise Settings',()=>{done();api.editExerciseSettings(exercise);}),button('Edit Progression',()=>{done();api.openProgression(exercise.id);}),
+        button('Add Alternative Progression',()=>{done();api.openProgression(exercise.id,true);}),
+        button('Delete Exercise',()=>{done();api.removeExercise(days[d],exercise);}));
     }
     if(whole){
       const name=el('input');name.value=days[d].name;name.setAttribute('aria-label','Workout name');
-      placement.append(name,button('Save name',()=>{done();api.updateDay(days[d],name.value.trim(),days[d].type);}));
+      placement.append(name,button('Save Name',()=>{done();api.updateDay(days[d],name.value.trim(),days[d].type);}));
 
     }
     placement.append(button('Cancel',done));placement.onkeydown=ev=>{if(ev.key==='Escape'){ev.preventDefault();done();}};

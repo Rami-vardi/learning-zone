@@ -1,7 +1,7 @@
 /* Learning Zone Anatomy, lazy local asset entry. */
 (function(){
   'use strict';
-  const VERSION='20261129-sentence-case';
+  const VERSION='20261129-title-case';
   if(window.LZAnatomy?.version===VERSION)return;
   const source=document.currentScript?.src||new URL('anatomy-zone.js',document.baseURI).href;
   const base=new URL('./anatomy/',source);
@@ -13,7 +13,7 @@
     const promise=new Promise((resolve,reject)=>{
       const script=document.createElement('script');script.src=url;script.async=true;
       script.onload=()=>{script.onload=script.onerror=null;resolve();};
-      script.onerror=()=>{script.remove();scripts.delete(url);reject(Error('Anatomy zone could not load. Check your connection and open the zone again.'));};
+      script.onerror=()=>{script.remove();scripts.delete(url);reject(Error('Anatomy Zone could not load. Check your connection and open the zone again.'));};
       document.head.appendChild(script);
     });scripts.set(url,promise);return promise;
   }
@@ -22,7 +22,7 @@
     style=new Promise((resolve,reject)=>{
       const link=document.createElement('link');link.rel='stylesheet';link.href=asset('anatomy-zone.css');
       link.onload=()=>{link.onload=link.onerror=null;resolve();};
-      link.onerror=()=>{link.remove();style=null;reject(Error('Anatomy zone styles could not load. Open the zone again to retry.'));};
+      link.onerror=()=>{link.remove();style=null;reject(Error('Anatomy Zone styles could not load. Open the zone again to retry.'));};
       document.head.appendChild(link);
     });return style;
   }
@@ -37,7 +37,7 @@
     return dependencies;
   }
   async function mount(host,opts={}){
-    if(!host||typeof host.replaceChildren!=='function')throw Error('Anatomy zone needs a workspace container.');
+    if(!host||typeof host.replaceChildren!=='function')throw Error('Anatomy Zone needs a workspace container.');
     instances.get(host)?.destroy();
     const actor=window.LZCloud?.currentMember?.()?.id||null;
     let inner=null,destroyed=false;
@@ -55,13 +55,13 @@
     instances.set(host,handle);
     if(opts.signal?.aborted){handle.destroy();return handle;}
     opts.signal?.addEventListener('abort',handle.destroy,{once:true});
-    host.innerHTML='<p role="status">Loading Anatomy zone…</p>';
+    host.innerHTML='<p role="status">Loading Anatomy Zone…</p>';
     try{
       await loadDependencies();
       if(destroyed||instances.get(host)!==handle)return handle;
       if(host.isConnected===false){handle.destroy();return handle;}
-      if(actor&&window.LZCloud?.currentMember?.()?.id!==actor){handle.destroy();throw Error('Your account changed. Open Anatomy zone again.');}
-      if(!window.LZAnatomyRuntime?.mount)throw Error('Anatomy zone could not start. Open the zone again to retry.');
+      if(actor&&window.LZCloud?.currentMember?.()?.id!==actor){handle.destroy();throw Error('Your account changed. Open Anatomy Zone again.');}
+      if(!window.LZAnatomyRuntime?.mount)throw Error('Anatomy Zone could not start. Open the zone again to retry.');
       inner=window.LZAnatomyRuntime.mount(host,opts);
       if(destroyed)inner.destroy();
       return handle;

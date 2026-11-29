@@ -27,7 +27,7 @@
   const lessons = {
     baby: { title:'Baby Motor Development', source:'This continuous illustration follows changes in balance, support and coordination. Babies develop on overlapping timelines and can use different movement strategies or skip crawling.',
       link:['Posture and balance in motor development','https://pmc.ncbi.nlm.nih.gov/articles/PMC5182199/'] },
-    chimp: { title:'Human and Chimpanzee Locomotion', source:'These schematic models compare a human walking on two feet with a chimpanzee walking on its knuckles and feet. Both species also use other movement patterns.',
+    chimp: { title:'Human And Chimpanzee Locomotion', source:'These schematic models compare a human walking on two feet with a chimpanzee walking on its knuckles and feet. Both species also use other movement patterns.',
       link:['Comparative pelvic anatomy','https://pmc.ncbi.nlm.nih.gov/articles/PMC4305164/'] }
   };
   function create(T, adultPelvis, legs, exArms) {

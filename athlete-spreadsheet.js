@@ -118,7 +118,7 @@ class AthleteSpreadsheet extends HTMLElement {
   }
   mount(athlete,api){
     const shadow=this.attachShadow({mode:'open'});
-    shadow.innerHTML="<link rel=\"stylesheet\" href=\"athlete-sheet.css?v=results-toggle-flow\"><div id=\"workout-sheet\">\n  <div data-placement hidden></div>\n  <div data-workouts></div>\n  <span class=\"wp-sr\" role=\"status\" aria-live=\"polite\" data-status></span>\n</div>\n";
+    shadow.innerHTML="<link rel=\"stylesheet\" href=\"athlete-sheet.css?v=results-toggle-focus\"><div id=\"workout-sheet\">\n  <div data-placement hidden></div>\n  <div data-workouts></div>\n  <span class=\"wp-sr\" role=\"status\" aria-live=\"polite\" data-status></span>\n</div>\n";
     const root=shadow.querySelector('#workout-sheet'),stage=root.querySelector('[data-workouts]');
     const style=shadow.querySelector('link');
     this.layoutReady=new Promise(resolve=>{
@@ -676,7 +676,9 @@ class AthleteSpreadsheet extends HTMLElement {
       th.append(resizer(d,i,txt));head.append(th);
     });
     const body=table.createTBody();workouts[d].forEach(e=>{const tr=body.insertRow();tr.dataset.row=e.id;tr.dataset.context=api.pinState(days[d],e.source);if(e.goal)tr.dataset.goal='';
-      columns.filter(key=>key!=='results').forEach(key=>{const td=tr.insertCell();if(key==='name'){td.className='wp-name';const wrap=el('div','wp-name-wrap');wrap.append(grip(e.id));td.append(wrap);editor(e,key,wrap);
+      columns.filter(key=>key!=='results').forEach(key=>{const td=tr.insertCell();if(key==='name'){td.className='wp-name';
+        const content=el('div','wp-name-content'),wrap=el('div','wp-name-wrap');
+        wrap.append(grip(e.id));content.append(wrap);td.append(content);editor(e,key,wrap);
         const picker=el('span','wp-role-picker');td.append(picker);drawRole(e,picker);
         }else if(key==='alternative'){
         alternativeCell(td,e);

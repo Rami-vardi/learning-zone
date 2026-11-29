@@ -208,3 +208,9 @@
 #workout-sheet .wp-week-line .wp-result-entry textarea,#workout-sheet .wp-week-line .wp-result-entry::after{padding:2px 4px}
 #workout-sheet .wp-name-wrap:not(:has(.wp-goal-link)){padding-right:2px}
 #workout-sheet .wp-alternative .wp-week-line textarea{min-height:0}
+#workout-sheet .wp-name-content{container:exercise-name / inline-size}
+@container exercise-name (max-width:80px){
+ #workout-sheet .wp-name-wrap,#workout-sheet .wp-name-wrap:not(:has(.wp-goal-link)),#workout-sheet .wp-name-wrap:has(.wp-goal-link){display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 4px;padding:0 1px}
+ #workout-sheet .wp-name-wrap .wp-box{order:-1;flex:0 0 100%}
+ #workout-sheet .wp-name-wrap>button.wp-grip,#workout-sheet .wp-name-wrap .wp-goal-link{position:static;transform:none;min-height:16px;height:16px}
+}

@@ -1,5 +1,5 @@
 :host{display:block;min-width:0}
-#workout-sheet {--paper:light-dark(#fff,#192535);--ink:light-dark(#192e47,#e7eff7);--muted:light-dark(#4e627b,#b0c2d6);--line:light-dark(#bccbd9,#4a5b70);--navy:light-dark(#1c3c60,#213d59);--green:light-dark(#176b47,#265e45);--band:light-dark(#edf3fa,#223249);--pick:light-dark(#dfeafa,#324d71);--focus:light-dark(#245ea7,#a5ccff);color:var(--ink);background:var(--paper);font:13px/1.3 Inter,system-ui,sans-serif;border:1px solid var(--line);border-radius:8px;}
+#workout-sheet {--paper:light-dark(#fff,#192535);--ink:light-dark(#192e47,#e7eff7);--muted:light-dark(#4e627b,#b0c2d6);--line:light-dark(#bccbd9,#4a5b70);--navy:light-dark(#1c3c60,#213d59);--green:light-dark(#176b47,#265e45);--band:light-dark(#edf3fa,#223249);--pick:light-dark(#dfeafa,#324d71);--focus:light-dark(#245ea7,#a5ccff);color:var(--ink);background:var(--paper);font:13px/1.3 var(--builder-font,"Source Sans 3",system-ui,sans-serif);border:1px solid var(--line);border-radius:8px;}
 #workout-sheet * {box-sizing:border-box;}
 #workout-sheet [hidden]{display:none!important;}
 #workout-sheet .wp-app {display:flex;align-items:center;gap:8px;background:#182f4d;color:#edf3fc;padding:6px 10px;border-radius:7px 7px 0 0;}
@@ -57,10 +57,10 @@
 
 #workout-sheet .wp-name {background:var(--navy);color:#f7faff;font-weight:600;}
 #workout-sheet [data-goal] .wp-name {background:var(--green);}
-#workout-sheet .wp-box {position:relative;display:grid;min-width:0;font-size:12px;}
-#workout-sheet textarea,#workout-sheet .wp-box::after {grid-area:1/1;font:inherit;line-height:1.29;letter-spacing:normal;border:0;padding:4px 5px;margin:0;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;min-width:0;width:100%;text-align:left;}
+#workout-sheet .wp-box {position:relative;display:grid;min-width:0;font-size:calc(var(--lz-ui-size,.875rem) + .125rem);}
+#workout-sheet textarea,#workout-sheet .wp-box::after {grid-area:1/1;font:inherit;line-height:1.29;letter-spacing:normal;border:0;padding:4px 5px;margin:0;font-variant-numeric:tabular-nums;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;min-width:0;width:100%;text-align:left;}
 #workout-sheet .wp-box::after {box-sizing:border-box;content:attr(data-copy) " ";visibility:hidden;pointer-events:none;}
-#workout-sheet textarea {display:block;resize:none;border-radius:0;overflow:hidden;background:transparent;color:inherit;font-variant-numeric:tabular-nums;}
+#workout-sheet textarea {display:block;resize:none;border-radius:0;overflow:hidden;background:transparent;color:inherit;}
 #workout-sheet textarea::placeholder {color:var(--muted);}
 #workout-sheet .wp-name textarea::placeholder {color:#dae6f6;}
 #workout-sheet .wp-picks {position:absolute;top:calc(100% - 1px);left:0;z-index:5;background:var(--paper);color:var(--ink);border:1px solid var(--focus);box-shadow:0 3px 8px #15294325;border-radius:4px;min-width:100%;}
@@ -71,20 +71,19 @@
 #workout-sheet .wp-card p {white-space:pre-line;margin:2px 0;color:var(--muted);}
 #workout-sheet .wp-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
 @media(max-width:450px){#workout-sheet .wp-nav{gap:4px;}#workout-sheet h2{font-size:15px;}#workout-sheet .wp-tools{gap:3px;}#workout-sheet .wp-box::after,#workout-sheet textarea,#workout-sheet thead th{padding:3px;}#workout-sheet .wp-nav select{font-size:12px;}}
-@media(pointer:coarse){#workout-sheet .wp-nav :is(button,select),#workout-sheet .wp-tools button,#workout-sheet .wp-picks button{min-height:44px;}#workout-sheet .wp-box:focus-within{font-size:16px;}}
+@media(pointer:coarse){#workout-sheet .wp-nav :is(button,select),#workout-sheet .wp-tools button,#workout-sheet .wp-picks button{min-height:44px;}}
 #workout-sheet .wp-nav{float:right;padding:3px 6px}
 #workout-sheet .wp-filters{min-height:34px}
 #workout-sheet [data-workouts]{clear:both}
-#workout-sheet .wp-box{font-size:14px}
 #workout-sheet td.wp-alternative{vertical-align:top;cursor:text}
 #workout-sheet .wp-alternative textarea{min-height:26px}
 #workout-sheet .wp-alt-select{max-width:100%;font-size:12px;margin:2px 0 0;cursor:pointer}
 #workout-sheet .wp-box:has([aria-invalid=true]){outline:2px solid #b64236}
 #workout-sheet .wp-warning{display:block;color:var(--ink);font-size:12px}
-@media(max-width:550px){#workout-sheet .wp-nav{float:none}#workout-sheet .wp-box{font-size:13px}}
+@media(max-width:550px){#workout-sheet .wp-nav{float:none}}
 #workout-sheet .wp-add-exercise{margin:2px 4px;font-size:12px}
 #workout-sheet{
- font-family:var(--builder-font,system-ui,sans-serif);border-radius:10px;
+ border-radius:10px;
  border-color:var(--card-border,var(--line));box-shadow:var(--card-shadow);background:var(--paper);
 }
 #workout-sheet .wp-switch{border-radius:7px}
@@ -128,11 +127,11 @@
 #workout-sheet .wp-tools,#workout-sheet th{position:relative;padding-right:10px}
 #workout-sheet .wp-tools{background:var(--band);border-radius:6px 6px 0 0}
 #workout-sheet .wp-name{background:var(--navy);color:#fff}
-#workout-sheet .wp-name .wp-role{display:block;font:500 11px/1.25 system-ui,sans-serif;field-sizing:content;width:auto;max-width:calc(100% - 6px);border:0;color:inherit;background:transparent;margin:0 0 2px 4px;padding:1px 0}
+#workout-sheet .wp-name .wp-role{display:block;font:500 var(--lz-small-size,.75rem)/1.25 var(--builder-font,system-ui,sans-serif);field-sizing:content;width:auto;max-width:calc(100% - 6px);border:0;color:inherit;background:transparent;margin:0 0 2px 4px;padding:1px 0}
 #workout-sheet .wp-role option{background:var(--paper);color:var(--ink)}
 #workout-sheet .wp-week-line{display:flex;align-items:flex-start;gap:3px;padding:1px 2px;min-width:0}
 #workout-sheet .wp-week-chip{display:inline-flex;align-items:center;flex:none;background:var(--band);color:var(--muted);border-radius:4px}
-#workout-sheet .wp-week-word,#workout-sheet .wp-week-chip input{font:500 11px/1.5 system-ui,sans-serif;color:inherit;border:0;background:transparent;padding:0}
+#workout-sheet .wp-week-word,#workout-sheet .wp-week-chip input{font:500 var(--lz-small-size,.75rem)/1.5 var(--builder-font,system-ui,sans-serif);color:inherit;border:0;background:transparent;padding:0}
 #workout-sheet .wp-week-word{padding-left:3px;cursor:grab;touch-action:none;user-select:none}
 #workout-sheet .wp-week-chip input{width:2ch;text-align:center}
 #workout-sheet .wp-week-line .wp-box{flex:1;min-width:0}
@@ -146,14 +145,14 @@
 #workout-sheet .wp-name-picks button{white-space:normal;text-align:left;background:var(--paper);border:0}
 #workout-sheet .wp-name-picks [aria-selected=true]{background:var(--pick)}
 #workout-sheet tbody td{vertical-align:top}
-#workout-sheet .wp-add-alt{font:600 11px/1.3 system-ui,sans-serif;color:var(--focus);background:transparent;border:0;text-align:left;padding:2px 4px}
+#workout-sheet .wp-add-alt{font:600 var(--lz-small-size,.75rem)/1.3 var(--builder-font,system-ui,sans-serif);color:var(--focus);background:transparent;border:0;text-align:left;padding:2px 4px}
 #workout-sheet .wp-alt-control{position:relative;container:alternative / inline-size;flex:1;min-width:0}
 #workout-sheet .wp-alt-control select{width:100%}
 #workout-sheet .wp-alt-label{display:none}
 @container alternative (max-width:102px){
  #workout-sheet .wp-alt-select{color:transparent;padding:2px 0}
  #workout-sheet .wp-alt-select option{color:var(--ink);background:var(--paper)}
- #workout-sheet .wp-alt-label{position:absolute;display:block;top:50%;left:3px;right:2px;transform:translateY(-45%);font:600 11px/1.2 system-ui,sans-serif;color:var(--ink);pointer-events:none}
+ #workout-sheet .wp-alt-label{position:absolute;display:block;top:50%;left:3px;right:2px;transform:translateY(-45%);font:600 var(--lz-small-size,.75rem)/1.2 var(--builder-font,system-ui,sans-serif);color:var(--ink);pointer-events:none}
  #workout-sheet .wp-alt-label::after{content:'▾';float:right}
 }
 #workout-sheet .wp-name textarea::placeholder{color:#dae4ef}
@@ -164,15 +163,15 @@
 #workout-sheet .wp-name-wrap textarea,#workout-sheet .wp-name-wrap .wp-box::after{text-align:center;padding:2px 0}
 #workout-sheet table th:first-child{text-align:center}
 #workout-sheet .wp-role-picker{position:relative;display:inline-flex;align-items:center;max-width:calc(100% - 2px);margin:0 auto 3px;cursor:pointer}
-#workout-sheet .wp-role-picker .role-badge{display:inline-flex;align-items:center;gap:2px;min-width:0;border-radius:8px;padding:1px 4px;background:var(--badge-bg);color:var(--badge-ink);font:550 10.5px/1.35 system-ui}
+#workout-sheet .wp-role-picker .role-badge{display:inline-flex;align-items:center;gap:2px;min-width:0;border-radius:8px;padding:1px 4px;background:var(--badge-bg);color:var(--badge-ink);font:500 var(--lz-small-size,.75rem)/1.35 var(--builder-font,system-ui,sans-serif)}
 #workout-sheet .role-badge svg{flex:none;width:11px;height:11px}
 #workout-sheet .role-badge span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #workout-sheet .wp-name .wp-role{position:absolute;inset:0;width:100%;height:100%;max-width:none;opacity:0;margin:0;padding:0;cursor:pointer}
 #workout-sheet .wp-role-picker:focus-within{outline:2px solid var(--focus);outline-offset:1px;border-radius:8px}
 #workout-sheet .wp-tools h3{margin:0}
 #workout-sheet .workout-type{position:relative;display:inline-block;margin:0}
-#workout-sheet .workout-type select{width:auto;border-radius:5px;padding:1px 3px;background:var(--paper);color:var(--ink);font:500 11px/1.4 system-ui;cursor:pointer}
-#workout-sheet .workout-type>span{position:absolute;top:2px;left:4px;font:500 11px/1.4 system-ui;color:var(--ink);pointer-events:none}
+#workout-sheet .workout-type select{width:auto;border-radius:5px;padding:1px 3px;background:var(--paper);color:var(--ink);font:500 var(--lz-small-size,.75rem)/1.4 var(--builder-font,system-ui,sans-serif);cursor:pointer}
+#workout-sheet .workout-type>span{position:absolute;top:2px;left:4px;font:500 var(--lz-small-size,.75rem)/1.4 var(--builder-font,system-ui,sans-serif);color:var(--ink);pointer-events:none}
 #workout-sheet .wp-name-wrap:has(.wp-goal-link){padding-right:23px}
 #workout-sheet .wp-name-wrap .wp-goal-link{position:absolute;top:50%;right:1px;transform:translateY(-50%);display:grid;place-items:center;padding:2px;min-width:20px;min-height:22px;border:0;background:transparent;color:inherit;cursor:pointer}
 #workout-sheet .wp-goal-link svg{width:15px;height:15px}

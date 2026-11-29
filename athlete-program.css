@@ -88,6 +88,14 @@ html:has(#student-learning-board:not([hidden]) .athlete-program){--lz-fit-scale:
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("assets/fonts/source-sans-3-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+}
+
 #student-learning-board .athlete-program {
   --builder-font: "Builder Inter", system-ui, sans-serif;
   --card-border: light-dark(#cbd8e6,#3d505c);
@@ -510,3 +518,8 @@ dialog.goal-link-editor{background:var(--lz-paper,Canvas);color:var(--lz-ink,Can
 .goal-link-editor .rank-message{flex-basis:100%;color:light-dark(#8a341f,#ffc8b5);font-size:12px}
 .goal-link-editor .rank-message:empty{display:none}
 .goal-link-editor select[aria-invalid=true]{border-color:light-dark(#a0432e,#f3ae93)}
+
+#student-learning-board .athlete-program .athlete-training:has(athlete-spreadsheet){
+  --builder-font:"Source Sans 3",system-ui,sans-serif;
+  font-family:var(--builder-font);
+}

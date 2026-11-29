@@ -2,7 +2,7 @@
   'use strict';
 
 
-  const expandedAlternatives=new WeakSet();
+  const expandedAlternatives=new WeakSet(),collapsedResults=new WeakSet();
 
   // Sheet cells and the progression dialog use the same planned and actual rows.
   function sheetExercise(exercise,api){
@@ -112,14 +112,20 @@ class AthleteSpreadsheet extends HTMLElement {
   focusPrescription(id,key){
     const row=this.shadowRoot?.querySelector('[data-row="e'+id+'"]');
     if(key==='alternative')row?.closest('.wp-unit')?.querySelector('.wp-alt-toggle[aria-expanded="false"]')?.click();
-    const area=this.shadowRoot?.querySelector('[data-week-id="e'+id+'-'+key+'"],[data-track-ex="e'+id+'"][data-track-key="'+key+'"] textarea');
-    if(area)area.focus({preventScroll:true});
+    const cell=this.shadowRoot?.querySelector('[data-track-ex="e'+id+'"][data-track-key="'+key+'"]');
+    const field=cell?.querySelector(':scope > .wp-scheme-draft textarea')||cell?.querySelector('.wp-week-line:not([hidden]) textarea');
+    (field||cell?.closest('td')?.querySelector('.wp-alt-select')||this.shadowRoot?.querySelector('[data-grip="e'+id+'"]'))?.focus({preventScroll:true});
   }
   mount(athlete,api){
     const shadow=this.attachShadow({mode:'open'});
-    shadow.innerHTML="<link rel=\"stylesheet\" href=\"athlete-sheet.css?v=compact-views\"><div id=\"workout-sheet\">\n  <div data-placement hidden></div>\n  <div data-workouts></div>\n  <span class=\"wp-sr\" role=\"status\" aria-live=\"polite\" data-status></span>\n</div>\n";
+    shadow.innerHTML="<link rel=\"stylesheet\" href=\"athlete-sheet.css?v=results-toggle-flow\"><div id=\"workout-sheet\">\n  <div data-placement hidden></div>\n  <div data-workouts></div>\n  <span class=\"wp-sr\" role=\"status\" aria-live=\"polite\" data-status></span>\n</div>\n";
     const root=shadow.querySelector('#workout-sheet'),stage=root.querySelector('[data-workouts]');
-    const style=shadow.querySelector('link');if(!style.sheet){root.style.visibility='hidden';style.onload=style.onerror=()=>root.style.removeProperty('visibility');}
+    const style=shadow.querySelector('link');
+    this.layoutReady=new Promise(resolve=>{
+      if(style.sheet){resolve();return;}
+      root.style.visibility='hidden';
+      style.onload=style.onerror=()=>{root.style.removeProperty('visibility');resolve();};
+    });
   const fields=['name','weeks','results','alternative'],heads=['Exercise','Scheme','Results','Alt. Prog.'];
   const days=athlete.days.slice();
   const schedule=days.map((_,index)=>index);
@@ -212,22 +218,33 @@ class AthleteSpreadsheet extends HTMLElement {
     const factor=1+alternative/(scheme+results);
     return [name,scheme*factor,results*factor];
   }
+  function visibleWidths(widths,collapsed){
+    if(!collapsed)return widths;
+    const [name,scheme,results,...alternative]=widths;
+    return [name,scheme+results,...alternative];
+  }
   function applyWidths(part,widths,custom){
     const total=widths.reduce((a,b)=>a+b,0);
     if(custom)part.style.flex='0 0 '+(total+2)+'px';
     part.style.setProperty('--week-columns','minmax(0,'+widths[1]+'fr) minmax(0,'+widths[2]+'fr)');
-    part.querySelectorAll('col').forEach((col,i)=>col.style.width=(100*widths[i]/total)+'%');
+    const shown=visibleWidths(widths,part.hasAttribute('data-results-collapsed'));
+    part.querySelectorAll('col').forEach((col,i)=>col.style.width=(100*shown[i]/total)+'%');
   }
-  function resizer(d,column){
+  function resizer(d,column,heading){
     const handle=el('button','wp-resize');handle.type='button';handle.dataset.resize=column;
-    handle.title=column<0?'Resize workout table':'Resize '+heads[column];handle.setAttribute('aria-label',handle.title);
+    handle.title=column<0?'Resize workout table':'Resize '+heading;handle.setAttribute('aria-label',handle.title);
     const part=()=>handle.closest('.wp-unit');
     function widths(){
-      const th=[...part().querySelectorAll('th')];return th.length?th.map(h=>h.getBoundingClientRect().width):columnWidths(days[d],expandedAlternatives.has(days[d])).map((w,_,all)=>part().clientWidth*w/all.reduce((a,b)=>a+b,0));
+      const th=[...part().querySelectorAll('th')];return th.length?th.map(h=>h.getBoundingClientRect().width):visibleWidths(columnWidths(days[d],expandedAlternatives.has(days[d])),collapsedResults.has(days[d])).map((w,_,all)=>part().clientWidth*w/all.reduce((a,b)=>a+b,0));
     }
     function adjust(initial,dx){
       const total=initial.reduce((a,b)=>a+b);
       const next=initial.map((w,i)=>Math.max(65,Math.min(1800,Math.round(column<0?w*(total+dx)/total:w+(i===column?dx:0)))));
+      if(collapsedResults.has(days[d])){
+        const [,scheme,results]=columnWidths(days[d],true);
+        const combined=next[1],schemeWidth=combined*scheme/(scheme+results);
+        next.splice(1,1,schemeWidth,combined-schemeWidth);
+      }
       if(next.length===4)days[d].sheetWidths=next;
       else{
         const [,s,r,a]=columnWidths(days[d],true),fraction=a/(s+r+a);
@@ -257,7 +274,10 @@ class AthleteSpreadsheet extends HTMLElement {
   function focusTrack(e,key,i,result=false){
     const cell=stage.querySelector('[data-track-ex="'+e.id+'"][data-track-key="'+key+'"]');
     if(!cell)return;
-    const target=i??Math.min(Math.max(0,api.week-1),Math.max(0,cell.querySelectorAll('.wp-week-line').length-1));
+    const target=i??Math.max(0,api.week-1);
+    if(i==null&&target>=cell.querySelectorAll('.wp-week-line').length){
+      (cell.querySelector('.wp-scheme-draft textarea')||cell.closest('td')?.querySelector('.wp-alt-select'))?.focus({preventScroll:true});return;
+    }
     if(api.week&&api.week!==target+1){api.focusWeek(target+1);applyWeekFilter();}
     (cell.querySelector('[data-index="'+target+'"] '+(result?'[data-result-week]':'textarea'))||cell.querySelector('textarea'))?.focus({preventScroll:true});
   }
@@ -627,7 +647,17 @@ class AthleteSpreadsheet extends HTMLElement {
     trash.title='Delete '+workoutName(d);
     trash.setAttribute('aria-label',trash.title);
     trash.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>';
-    const open=expandedAlternatives.has(days[d]);
+    const open=expandedAlternatives.has(days[d]),collapsed=collapsedResults.has(days[d]);
+    part.toggleAttribute('data-results-collapsed',collapsed);
+    const resultsToggle=button(collapsed?'Show Results':'Results',()=>{
+      if(collapsed)collapsedResults.delete(days[d]);else collapsedResults.add(days[d]);
+      render();stage.querySelector('[data-workout="'+d+'"] .wp-results-toggle')?.focus({preventScroll:true});
+    });
+    resultsToggle.classList.add('wp-results-toggle');
+    resultsToggle.setAttribute('aria-expanded',String(!collapsed));
+    resultsToggle.title=(collapsed?'Show':'Hide')+' Results for '+workoutName(d);
+    resultsToggle.setAttribute('aria-label',resultsToggle.title);
+    if(collapsed&&workouts[d].length)tools.append(resultsToggle);
     const toggle=button('Alt. Prog.',()=>{
       if(open)expandedAlternatives.delete(days[d]);else expandedAlternatives.add(days[d]);
       render();stage.querySelector('[data-workout="'+d+'"] .wp-alt-toggle')?.focus({preventScroll:true});
@@ -639,11 +669,11 @@ class AthleteSpreadsheet extends HTMLElement {
     addExercise.classList.add('wp-add-exercise');addExercise.setAttribute('aria-label','Add exercise to '+workoutName(d));
     if(!workouts[d].length){part.append(addExercise);return part;}
     const table=el('table');table.setAttribute('aria-label',workoutName(d)+' weekly progression');
-    const cg=el('colgroup');const columns=open?fields:fields.slice(0,3);columns.forEach(()=>cg.append(el('col')));table.append(cg);
-    const head=table.createTHead().insertRow();columns.forEach((key,i)=>{const txt=heads[i];
+    const cg=el('colgroup');const columns=(open?fields:fields.slice(0,3)).filter(key=>key!=='results'||!collapsed);columns.forEach(()=>cg.append(el('col')));table.append(cg);
+    const head=table.createTHead().insertRow();columns.forEach((key,i)=>{const txt=heads[fields.indexOf(key)];
       const th=el('th');th.scope='col';th.setAttribute('aria-label',txt);
-      th.append(el('span','',txt));
-      th.append(resizer(d,i));head.append(th);
+      th.append(key==='results'?resultsToggle:el('span','',txt));
+      th.append(resizer(d,i,txt));head.append(th);
     });
     const body=table.createTBody();workouts[d].forEach(e=>{const tr=body.insertRow();tr.dataset.row=e.id;tr.dataset.context=api.pinState(days[d],e.source);if(e.goal)tr.dataset.goal='';
       columns.filter(key=>key!=='results').forEach(key=>{const td=tr.insertCell();if(key==='name'){td.className='wp-name';const wrap=el('div','wp-name-wrap');wrap.append(grip(e.id));td.append(wrap);editor(e,key,wrap);
@@ -651,7 +681,7 @@ class AthleteSpreadsheet extends HTMLElement {
         }else if(key==='alternative'){
         alternativeCell(td,e);
       }else{
-        td.colSpan=2;drawWeeks(e,key,td);
+        td.colSpan=collapsed?1:2;drawWeeks(e,key,td);
       }});});
     part.append(table,addExercise);return part;
   }
@@ -720,7 +750,7 @@ class AthleteSpreadsheet extends HTMLElement {
   function relocate(id,d,anchor=null,after=false,swap=false){
     const source=details(id);if(source.whole){
       if(source.d===d)return;const a=schedule.indexOf(source.d),b=schedule.indexOf(d);
-      if(api.grouped&&days[source.d].type!==days[d].type){api.notify('Choose Program order to move a day between upper and lower pairs.');return;}
+      if(api.grouped&&days[source.d].type!==days[d].type){api.notify('Turn off Group Upper And Lower in Days to move a day between pairs.');return;}
       if(swap||api.grouped||visible.size<schedule.length)[schedule[a],schedule[b]]=[schedule[b],schedule[a]];
       else schedule.splice(b,0,schedule.splice(a,1)[0]);
     }else{

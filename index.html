@@ -2112,7 +2112,7 @@ async function open(){
 window.LZMigration={preview,run,open};
 })();
 </script>
-<script src="athlete-spreadsheet.js?v=compact-views"></script><script>(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.LZProgression=api;})(typeof window==='undefined'?null:window,function(){
+<script src="athlete-spreadsheet.js?v=results-toggle-flow"></script><script>(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;if(root)root.LZProgression=api;})(typeof window==='undefined'?null:window,function(){
 'use strict';
 const formats = ['fixed', 'range', 'top'];
 const text = value => String(value ?? '');
@@ -2428,9 +2428,8 @@ function workoutTypeControl(d){
  return `<label class="workout-type" ${legacy?'data-legacy':''}><select data-day-type="${d.id}" aria-label="Workout type for ${esc(d.name||'day')}">${types.map(type=>`<option value="${type}" ${type===d.type?'selected':''}>${type==='Full body'?'Full Body':type}</option>`).join('')}</select>${legacy?'<span>Set Type</span>':''}</label>`;
 }
 function updateWorkoutType(day,type){
- day.type=type;render();schedule();
- const host=screen.querySelector('athlete-spreadsheet')?.shadowRoot||screen;
- host.querySelector(`[data-day-type="${day.id}"]`)?.focus({preventScroll:true});
+ day.type=type;renderWithSheetPosition();schedule();
+ focusSheetControl(`[data-day-type="${day.id}"]`);
 }
 let sheetGrouped=false,sheetTarget=null,goalFocus='';
 const goalTrackState=new Map();
@@ -2567,7 +2566,7 @@ screen.addEventListener('click',event=>{
  const choice=event.target.closest('[data-view-mode]');
  if(choice){
    event.stopImmediatePropagation();view=choice.dataset.viewMode;sheetTarget=null;
-   if(view==='workouts')resetHighlights();
+   if(view!=='exercise')resetHighlights();
    render();const menu=screen.querySelector('.mirror-filter-picker');
    menu.open=view==='exercise';
    menu.querySelector(menu.open?'[data-view-mode="exercise"]':'summary').focus({preventScroll:true});
@@ -2634,12 +2633,12 @@ function render(keepGoals=false){normalize();rawRender(keepGoals===true);screen.
    schedule,bindExerciseName,automaticRoles(){automaticRoles();normalize();},openProgression,editRole,showRelated,get goalFocus(){return goalFocus;},isGoalExercise,applyWeekToSets,includesWorkout:workoutVisible,
    removeWorkout,removeExercise,roleBadge,workoutTypeControl,updateWorkoutType,notify:say,refreshSheet:render,
    editExerciseSettings(e){sheetTarget=e.id;render();screen.querySelector('[data-close-set-editor]')?.focus();},
-   updateDay(day,name,type){day.name=name;day.type=type;render();schedule();},
+   updateDay(day,name,type){day.name=name;day.type=type;renderWithSheetPosition();schedule();},
    pinExercise(key){setComparisonPin(key,true);},
    revealMovedExercise(day,id){
      if(!revealWorkout(day))return false;
      render();
-     screen.querySelector('athlete-spreadsheet')?.shadowRoot?.querySelector(`[data-grip="${id}"]`)?.focus({preventScroll:true});
+     focusSheetControl(`[data-grip="${id}"]`);
      return true;
    },
    pinState:highlightState,
@@ -2663,7 +2662,7 @@ function render(keepGoals=false){normalize();rawRender(keepGoals===true);screen.
    addExercise(day){
      const exercise=ex('','1','fixed','','','');exercise.collapsed=true;
      day.exercises.push(exercise);render();schedule();
-     screen.querySelector('athlete-spreadsheet')?.shadowRoot?.querySelector('[data-name-id="e'+exercise.id+'"]')?.focus();
+     focusSheetControl('[data-name-id="e'+exercise.id+'"]',false);
    }
  });
  const editor=screen.querySelector('.sheet-set-editor .exercise');
@@ -2682,10 +2681,10 @@ function selectProgramLayout(nextLayout){
 screen.addEventListener('click',event=>{
  if(!event.target.closest('[data-close-set-editor]'))return;
  event.stopImmediatePropagation();const prior=sheetTarget;sheetTarget=null;render();
- screen.querySelector('athlete-spreadsheet')?.shadowRoot?.querySelector(`[data-grip="e${prior}"]`)?.focus({preventScroll:true});
+ focusSheetControl(`[data-grip="e${prior}"]`);
 },true);
 screen.addEventListener('submit',event=>{if(!event.target.matches('[data-profile]'))return;event.preventDefault();const data=new FormData(event.target);const name=data.get('name').trim();if(!name)return;current={id:uid(),name,goals:[{name:'',ceiling:'',floor:'',goal:'',priority:'Choose'}],days:Array.from({length:Number(data.get('workouts'))},(_,i)=>day('Day '+(i+1)))};athletes.push(current);resetComparison();render();say('Athlete profile created. Add goals and exercises.')});
-screen.addEventListener('click',event=>{if(event.target.closest('[data-teaching-launch]'))return;if(learningClick(event))return;if(advancedClick(event))return;const b=event.target.closest('button');if(!b)return;const v=b.dataset;if(v.action==='roster'){preserveDraft();roster();return}if(v.action==='create'){clearUndo();profile();return}if(v.open){current=athletes.find(a=>a.id===Number(v.open));resetComparison();render();say('Athlete workspace opened. Changes save automatically.');return}if(!current)return;if(v.action==='add-day'){sheetTarget=null;current.days.push(day(unusedDayName()));selectedWorkouts=null;pairType='';view='workouts';say('Workout added.')}if(v.action==='add-goal')current.goals.push({name:'',ceiling:'',floor:'',goal:'',priority:'Choose'});if(v.addEx)current.days.find(d=>d.id===Number(v.addEx)).exercises.push(ex());if(v.removeDay){removeWorkout(current.days.find(d=>d.id===Number(v.removeDay)));return}if(v.removeEx){const d=current.days.find(d=>d.id===Number(v.day));removeExercise(d,d.exercises.find(e=>e.id===Number(v.removeEx)));return}if(v.removeGoal!==undefined){askDelete('Delete this goal?', 'Remove the selected goal from this athlete profile?',()=>{current.goals.splice(Number(v.removeGoal),1)});return}render()});
+screen.addEventListener('click',event=>{if(event.target.closest('[data-teaching-launch]'))return;if(learningClick(event))return;if(advancedClick(event))return;const b=event.target.closest('button');if(!b)return;const v=b.dataset;if(v.action==='roster'){preserveDraft();roster();return}if(v.action==='create'){clearUndo();profile();return}if(v.open){current=athletes.find(a=>a.id===Number(v.open));resetComparison();render();say('Athlete workspace opened. Changes save automatically.');return}if(!current)return;if(v.action==='add-day'){sheetTarget=null;current.days.push(day(unusedDayName()));selectedWorkouts=null;pairType='';view='workouts';resetHighlights();say('Workout added.')}if(v.action==='add-goal')current.goals.push({name:'',ceiling:'',floor:'',goal:'',priority:'Choose'});if(v.addEx)current.days.find(d=>d.id===Number(v.addEx)).exercises.push(ex());if(v.removeDay){removeWorkout(current.days.find(d=>d.id===Number(v.removeDay)));return}if(v.removeEx){const d=current.days.find(d=>d.id===Number(v.day));removeExercise(d,d.exercises.find(e=>e.id===Number(v.removeEx)));return}if(v.removeGoal!==undefined){askDelete('Delete this goal?', 'Remove the selected goal from this athlete profile?',()=>{current.goals.splice(Number(v.removeGoal),1)});return}render()});
 function removeWorkout(d){
  askDelete('Delete '+(d.name||'this day')+'?', 'This removes the workout and its '+d.exercises.length+' exercise entries. Your goals stay unchanged.',()=>{current.days=current.days.filter(item=>item.id!==d.id)});
 }
@@ -3140,15 +3139,23 @@ function resetHighlights(){
  goalFocus='';comparisonPins.clear();highlightedExercises.clear();
  mirrorDayFilter=mirrorExerciseFilter=compareGoal='all';
 }
+function withSheetLayout(action){
+ const sheet=screen.querySelector('athlete-spreadsheet');
+ if(!sheet){action(screen);return;}
+ sheet.layoutReady.then(()=>{if(sheet.isConnected)action(sheet.shadowRoot);});
+}
+function focusSheetControl(selector,preventScroll=true){
+ withSheetLayout(host=>host.querySelector(selector)?.focus({preventScroll}));
+}
 function renderWithSheetPosition(){
- const stage=()=>screen.querySelector('athlete-spreadsheet')?.shadowRoot?.querySelector('[data-workouts]');
- const left=stage()?.scrollLeft||0;render();
- if(left)requestAnimationFrame(()=>{const grid=stage();if(grid)grid.scrollLeft=left;});
+ const left=screen.querySelector('athlete-spreadsheet')?.shadowRoot?.querySelector('[data-workouts]')?.scrollLeft;
+ render();
+ if(left)withSheetLayout(host=>{const grid=host.querySelector('[data-workouts]');if(grid)grid.scrollLeft=left;});
 }
 function showRelated(e){
  const next=goalFocus===String(e.id)?'':String(e.id);
  resetHighlights();goalFocus=next;view=next?'exercise':'workouts';renderWithSheetPosition();
- screen.querySelector('athlete-spreadsheet')?.shadowRoot?.querySelector('[data-related-goal="'+e.id+'"]')?.focus({preventScroll:true});
+ focusSheetControl('[data-related-goal="'+e.id+'"]');
 }
 function assignRole(e,role,links){
  e.role=role;e.roleManual=true;
@@ -3158,8 +3165,7 @@ function assignRole(e,role,links){
 }
 function editRole(e,role,anchor){
  const restore=()=>{
-   const sheet=screen.querySelector('athlete-spreadsheet')?.shadowRoot;
-   (sheet?.querySelector('[data-row="e'+e.id+'"] .wp-role')||screen.querySelector('[data-ex="'+e.id+'"][data-link-key="role"]'))?.focus({preventScroll:true});
+   focusSheetControl('[data-row="e'+e.id+'"] .wp-role,[data-ex="'+e.id+'"][data-link-key="role"]');
  };
  if(!supportsRole(role)){assignRole(e,role,[]);restore();return;}
  const athlete=current,choices=goalOptions(e),links=new Map(activeLinks(e).map(link=>[link.goalId,link.priority||'']));
@@ -3553,10 +3559,10 @@ function finishProgressionClose(){
   progressionDraft=null;
   progressionDialog.close();
   if(shouldRender){
-    render();
+    renderWithSheetPosition();
     const selector=`[data-create-progression="${context.id}"]`+(context.newAlternative?'[data-new-alternative]':':not([data-new-alternative])');
     const sheet=screen.querySelector('athlete-spreadsheet');
-    if(sheet)sheet.focusPrescription(context.id,progressionTrackId?'alternative':'weeks');
+    if(sheet)withSheetLayout(()=>sheet.focusPrescription(context.id,progressionTrackId?'alternative':'weeks'));
     else screen.querySelector(selector)?.focus({preventScroll:true});
   }
 }

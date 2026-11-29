@@ -166,7 +166,14 @@
 }
 #workout-sheet .wp-name-wrap>button.wp-grip{position:absolute;left:0;top:50%;transform:translateY(-50%);min-width:12px;width:12px;padding:0}
 #workout-sheet .wp-name-wrap textarea,#workout-sheet .wp-name-wrap .wp-box::after{text-align:center;padding:2px 0}
-#workout-sheet table th:first-child{text-align:center}
+#workout-sheet table thead th{text-align:center;padding-inline:9px}
+#workout-sheet th .wp-results-toggle{position:relative;border:0;border-radius:2px;background:transparent;color:inherit;font:inherit;padding:0;width:100%;text-align:center;cursor:pointer}
+#workout-sheet th .wp-results-toggle::after{content:'‹';position:absolute;right:-5px;top:0;opacity:.8}
+#workout-sheet th .wp-results-toggle:hover{text-decoration:underline}
+#workout-sheet .wp-tools .wp-results-toggle{margin-left:auto;padding:2px 5px;font:600 var(--lz-small-size,.75rem)/1.4 var(--builder-font);color:var(--focus)}
+#workout-sheet .wp-tools .wp-results-toggle+.wp-alt-toggle{margin-left:0}
+#workout-sheet [data-results-collapsed] .wp-paired-week{grid-template-columns:minmax(0,1fr)}
+#workout-sheet [data-results-collapsed] .wp-result-entry{display:none}
 #workout-sheet .wp-role-picker{position:relative;display:inline-flex;align-items:center;max-width:calc(100% - 2px);margin:0 auto 3px;cursor:pointer}
 #workout-sheet .wp-role-picker .role-badge{display:inline-flex;align-items:center;gap:2px;min-width:0;border-radius:8px;padding:1px 4px;background:var(--badge-bg);color:var(--badge-ink);font:500 calc(var(--lz-small-size,.75rem) - .0625rem)/1.2 var(--builder-font,system-ui,sans-serif)}
 #workout-sheet .role-badge svg{flex:none;width:11px;height:11px}

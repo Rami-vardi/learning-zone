@@ -1324,6 +1324,11 @@ async function request(op,data={},options={}){
   if(entering&&loginRequest!==enterSequence)throw sessionChanged();
   if(!entering&&!loggingOut){const current=readSession();if(requestGeneration!==generation||current&&current.access_token!==active.access_token)throw sessionChanged();if(!current){clearSession(false);announce('lz-cloud-auth-required',{message:'Sign in again to continue saving online.'});throw authError();}}
   if(!response.ok){if(loggingOut&&response.status===401)return {ok:true};const message=typeof payload?.error==='string'?payload.error:typeof payload?.error?.message==='string'?payload.error.message:typeof payload?.message==='string'?payload.message:'The online action could not be completed.';if(response.status===401&&!entering){if(requestGeneration===generation&&readSession()?.access_token===active?.access_token)clearSession(false);announce('lz-cloud-auth-required',{message:'Sign in again to continue saving online.'});throw authError();}throw Object.assign(Error(message),{status:response.status,retryable:response.status>=500||response.status===429,...(typeof payload?.code==='string'?{code:payload.code}:{})});}
+  if(entering&&payload.phone_approval){
+   const {waitForPhone}=await import('./teacher-phone/desktop.js');
+   payload=await waitForPhone(ENDPOINT,PUBLISHABLE,payload.phone_approval,()=>loginRequest===enterSequence);
+   if(loginRequest!==enterSequence)throw sessionChanged();
+  }
   if(entering){generation++;return storeSession(payload);}
   if(op==='session'){if(!validMember(payload?.member)||payload.member.id!==active.member.id)throw Error('The online account could not be verified. Sign in again.');if(requestGeneration===generation&&readSession()?.access_token===active.access_token)storeSession({...active,member:payload.member});}
   return payload;

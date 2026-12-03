@@ -1,0 +1,8 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#163c3b"><link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-192.png"><title>Learning Zone teacher approval</title>
+<style>*{box-sizing:border-box}body{margin:0 auto;max-width:600px;padding:32px 20px;background:#f6f8f5;color:#183632;font:17px/1.5 system-ui}h1{line-height:1.15}button,input{font:inherit;border:1px solid #58736b;border-radius:8px;padding:12px;width:100%;margin:.4rem 0}button{cursor:pointer;color:white;background:#17493e}button:disabled{opacity:.6}#photos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#photos button{padding:3px;background:white;color:#163c3b}img{width:100%;height:auto;border-radius:6px;display:block}#deny{color:#7a241e;background:white}small{color:#49635b}label{display:block}</style></head>
+<body><main><small>Learning Zone</small><h1>Teacher phone approval</h1><p role="status" id="status">Opening your request…</p>
+<form hidden id="pair"><label>Phone setup code<input id="code" type="password" autocomplete="off" required pattern="[a-f0-9]{64}"></label><button>Connect this phone</button><p>On iPhone, add this page to your Home Screen and open it there before connecting.</p></form>
+<section id="action" hidden><div id="photos"></div><button hidden id="activate">Confirm this phone</button><button id="deny">Deny request</button></section>
+</main><script type="module" src="./phone.js"></script></body></html>

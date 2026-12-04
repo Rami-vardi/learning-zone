@@ -1,9 +1,17 @@
 const $=id=>document.getElementById(id);
-const ticket=new URLSearchParams(location.hash.slice(1)).get('setup');
+const params=new URLSearchParams(location.hash.slice(1));
+const ticket=params.get('setup');
+const student=params.get('student');
+if(student){
+ document.title='Student security | Learning Zone';
+ document.querySelector('label[for=password]').textContent='Password for '+student;
+ const help=document.createElement('p');help.textContent='Enter your student password. If you have never had one, choose a password of at least 12 characters.';
+ $('start').before(help);
+}
 let password='';
 const endpoint='https://nxuhqqbiowfnnzyciybq.supabase.co/functions/v1/learning-zone-app';
 async function api(action,code){
- const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_4qN9f5aAf7IeJjJa0Fpqlw_Utl2G23n'},body:JSON.stringify({op:'enter',username:'10autoset',password,totp_action:action,setup_ticket:ticket,totp:code}),credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(25000)});
+ const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_4qN9f5aAf7IeJjJa0Fpqlw_Utl2G23n'},body:JSON.stringify({op:'enter',username:student||'10autoset',password,totp_action:action,setup_ticket:ticket,totp:code}),credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(25000)});
  const body=await res.json();
  if(!res.ok)throw Error(body.error||'Could not reach Learning Zone.');
  return body;
@@ -14,10 +22,10 @@ window.addEventListener('pagehide',clearKey);
 if(!/^[a-f0-9]{64}$/.test(ticket||'')){$('start').hidden=true;$('start').style.display='none';status('On your computer, open the original private setup link from your chat. On your phone, open Google Authenticator to scan the QR code shown on the computer.');}
 $('start').onsubmit=async event=>{
  event.preventDefault();const btn=event.submitter;btn.disabled=true;
- password=$('password').value;status('Checking teacher password…');
+ password=$('password').value;status('Checking account…');
  try{
-  const data=await api('setup');if(data.state!=='setup'||!/^([A-Z2-7]{32})$/.test(data.secret))throw Error('Setup is unavailable. Reopen the teacher setup link.');
-  const uri='otpauth://totp/Learning%20Zone:Teacher?secret='+data.secret+'&issuer=Learning%20Zone&algorithm=SHA1&digits=6&period=30';
+  const data=await api('setup');if(data.state!=='setup'||!/^([A-Z2-7]{32})$/.test(data.secret))throw Error('Setup is unavailable. Reopen your private setup link.');
+  const uri='otpauth://totp/Learning%20Zone:'+encodeURIComponent(student||'Teacher')+'?secret='+data.secret+'&issuer=Learning%20Zone&algorithm=SHA1&digits=6&period=30';
   const qr=window.qrcode(0,'M');qr.addData(uri);qr.make();
   $('qr').src=qr.createDataURL(5,20);$('secret').textContent=data.secret;
   $('password').value='';$('start').style.display='none';$('pair').hidden=false;status('');$('code').focus();
@@ -31,6 +39,6 @@ $('confirm').onsubmit=async event=>{
   if(data.state!=='activated')throw Error('Could not confirm the authenticator.');
   history.replaceState(null,'',location.pathname);
   clearKey();$('pair').hidden=true;document.querySelector('h1').textContent='Authenticator connected';
-  status('Teacher verification is active. Return to Learning Zone and use the next code shown on your phone to sign in.');
+  status('Verification is active. Return to Learning Zone and use the next code shown on your phone to sign in.');
  }catch(e){status(e.message);$('code').select();}finally{btn.disabled=false;}
 };

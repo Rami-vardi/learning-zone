@@ -1,6 +1,5 @@
 const $=id=>document.getElementById(id);
 const ticket=new URLSearchParams(location.hash.slice(1)).get('setup');
-history.replaceState(null,'',location.pathname);
 let password='';
 const endpoint='https://nxuhqqbiowfnnzyciybq.supabase.co/functions/v1/learning-zone-app';
 async function api(action,code){
@@ -12,7 +11,7 @@ async function api(action,code){
 function status(message){$('status').textContent=message;}
 function clearKey(){$('qr').removeAttribute('src');$('secret').textContent='';password='';$('code').value='';}
 window.addEventListener('pagehide',clearKey);
-if(!/^[a-f0-9]{64}$/.test(ticket||'')){$('start').hidden=true;$('start').style.display='none';status('Open your private teacher setup link to connect Authenticator.');}
+if(!/^[a-f0-9]{64}$/.test(ticket||'')){$('start').hidden=true;$('start').style.display='none';status('On your computer, open the original private setup link from your chat. On your phone, open Google Authenticator to scan the QR code shown on the computer.');}
 $('start').onsubmit=async event=>{
  event.preventDefault();const btn=event.submitter;btn.disabled=true;
  password=$('password').value;status('Checking teacher password…');
@@ -30,6 +29,7 @@ $('confirm').onsubmit=async event=>{
  try{
   const data=await api('activate',$('code').value);
   if(data.state!=='activated')throw Error('Could not confirm the authenticator.');
+  history.replaceState(null,'',location.pathname);
   clearKey();$('pair').hidden=true;document.querySelector('h1').textContent='Authenticator connected';
   status('Teacher verification is active. Return to Learning Zone and use the next code shown on your phone to sign in.');
  }catch(e){status(e.message);$('code').select();}finally{btn.disabled=false;}

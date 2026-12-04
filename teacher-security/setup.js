@@ -1,0 +1,36 @@
+const $=id=>document.getElementById(id);
+const ticket=new URLSearchParams(location.hash.slice(1)).get('setup');
+history.replaceState(null,'',location.pathname);
+let password='';
+const endpoint='https://nxuhqqbiowfnnzyciybq.supabase.co/functions/v1/learning-zone-app';
+async function api(action,code){
+ const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_4qN9f5aAf7IeJjJa0Fpqlw_Utl2G23n'},body:JSON.stringify({op:'enter',username:'10autoset',password,totp_action:action,setup_ticket:ticket,totp:code}),credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(25000)});
+ const body=await res.json();
+ if(!res.ok)throw Error(body.error||'Could not reach Learning Zone.');
+ return body;
+}
+function status(message){$('status').textContent=message;}
+function clearKey(){$('qr').removeAttribute('src');$('secret').textContent='';password='';$('code').value='';}
+window.addEventListener('pagehide',clearKey);
+if(!/^[a-f0-9]{64}$/.test(ticket||'')){$('start').hidden=true;$('start').style.display='none';status('Open your private teacher setup link to connect Authenticator.');}
+$('start').onsubmit=async event=>{
+ event.preventDefault();const btn=event.submitter;btn.disabled=true;
+ password=$('password').value;status('Checking teacher password…');
+ try{
+  const data=await api('setup');if(data.state!=='setup'||!/^([A-Z2-7]{32})$/.test(data.secret))throw Error('Setup is unavailable. Reopen the teacher setup link.');
+  const uri='otpauth://totp/Learning%20Zone:Teacher?secret='+data.secret+'&issuer=Learning%20Zone&algorithm=SHA1&digits=6&period=30';
+  const qr=window.qrcode(0,'M');qr.addData(uri);qr.make();
+  $('qr').src=qr.createDataURL(5,20);$('secret').textContent=data.secret;
+  $('password').value='';$('start').style.display='none';$('pair').hidden=false;status('');$('code').focus();
+ }catch(e){password='';status(e.message);}finally{btn.disabled=false;}
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('secret').textContent);status('Setup key copied.');}catch{status('Select the setup key above and copy it.');}};
+$('confirm').onsubmit=async event=>{
+ event.preventDefault();const btn=event.submitter;btn.disabled=true;
+ try{
+  const data=await api('activate',$('code').value);
+  if(data.state!=='activated')throw Error('Could not confirm the authenticator.');
+  clearKey();$('pair').hidden=true;document.querySelector('h1').textContent='Authenticator connected';
+  status('Teacher verification is active. Return to Learning Zone and use the next code shown on your phone to sign in.');
+ }catch(e){status(e.message);$('code').select();}finally{btn.disabled=false;}
+};

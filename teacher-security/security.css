@@ -1,0 +1,8 @@
+.lz-security{margin:0;background:#edf3fa;color:#1d2d3c;min-height:100vh;padding:clamp(16px,5vw,64px);font:16px/1.5 system-ui,sans-serif}
+.lz-security main,dialog.lz-code{box-sizing:border-box;background:#fff;color:#1d2d3c;border:1px solid #bed0e5;border-radius:15px;box-shadow:0 10px 40px #315f911a;padding:clamp(20px,4vw,32px);width:min(100%,460px);margin:4vh auto}
+.lz-security .brand{color:#315f91;font-weight:700;margin:0}.lz-security h1,dialog.lz-code h2{font-size:1.5rem;margin:.4rem 0 1rem;line-height:1.25}
+.lz-security form,dialog.lz-code form{display:grid;gap:10px}.lz-security input,dialog.lz-code input{box-sizing:border-box;font:inherit;border:1px solid #91aac4;border-radius:8px;padding:11px;width:100%}
+.lz-security button,dialog.lz-code button{font:600 1rem system-ui;padding:11px 16px;border:0;border-radius:8px;background:#315f91;color:white;cursor:pointer}
+.lz-security button:disabled,dialog.lz-code button:disabled{opacity:.65}.lz-security label,dialog.lz-code label{font-weight:600}.lz-security a,.lz-security summary{color:#315f91}
+.lz-security details{background:#edf3fa;border-radius:8px;padding:12px;margin:12px 0 20px}.lz-security code{display:block;overflow-wrap:anywhere;margin:.75rem 0}.lz-security img{display:block;max-width:100%;height:auto;margin:auto;image-rendering:pixelated}
+dialog.lz-code{margin:auto;max-width:calc(100% - 24px);font:16px/1.5 system-ui,sans-serif}dialog.lz-code::backdrop{background:#182b4599}dialog.lz-code button[value=cancel]{background:#edf3fa;color:#315f91}

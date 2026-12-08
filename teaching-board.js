@@ -41,7 +41,9 @@
     if (!inBuilder() || panel.open) return;
     const id=context().member.id;
     if (actor && actor!==id) resetOwner();
-    actor=id;returnField=focusBeforeButton?.isConnected?focusBeforeButton:button;focusBeforeButton=null;
+    actor=id;
+    returnField=focusBeforeButton?.isConnected && focusBeforeButton!==document.body && focusBeforeButton!==document.documentElement ? focusBeforeButton : button;
+    focusBeforeButton=null;
     const fieldRoot=returnField.getRootNode();
     returnScope=fieldRoot.host?fieldRoot:returnField.closest('dialog')||document.querySelector('#student-learning-board');
     const identity=[...returnField.attributes].filter(a=>a.name.startsWith('data-')||a.name==='name'||a.name==='id');

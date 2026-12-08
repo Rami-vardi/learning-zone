@@ -1499,7 +1499,7 @@ function media(url,label){const info=window.LZExerciseQuality?.mediaInfo(url);if
 async function mount(host,opts={}){
 let region='all';
 let tab='catalog',cat='all',group='all',family='all',kind='exercise',q='',page=0,detail=null,path='Nordic',favoritesOnly=false,recentOnly=false;
-const pathOrders={};let stageDrag=null;
+const pathOrders={};let stageDrag=null,returnFocus=null;
 const user=opts.username||window.LZCloud?.currentMember()?.id;
 let content,unsubscribe=()=>{},personalModal=null,destroyed=false;let saved={favorites:[],recent:[],personal:[],edits:{}};const lifecycle=new AbortController(),abortMount=()=>lifecycle.abort();if(opts.signal?.aborted)lifecycle.abort();else opts.signal?.addEventListener('abort',abortMount,{once:true});const stopped=()=>destroyed||lifecycle.signal.aborted,releaseSignal=()=>opts.signal?.removeEventListener('abort',abortMount),emptyHandle=()=>({flush:async()=>{},destroy:async()=>{}});if(stopped()){releaseSignal();return emptyHandle();}
 try{host.innerHTML='<p role="status">Loading your online exercise workspace…</p>';content=await window.LZCloudContent.open(user,'exercise',saved);if(stopped()){releaseSignal();await content.close({discard:true});return emptyHandle();}const loaded=content.value;if(!loaded||!Array.isArray(loaded.favorites)||!Array.isArray(loaded.recent)||!Array.isArray(loaded.personal)||!loaded.edits||typeof loaded.edits!=='object')throw Error('The online exercise workspace needs review.');saved=loaded;}catch(error){if(stopped()){releaseSignal();return emptyHandle();}content=null;}
@@ -1814,6 +1814,7 @@ host.onclick=async ev=>{
  if(b.hasAttribute('data-retry-cloud-save')){content.retry().catch(()=>{});return;}
  if(b.hasAttribute('data-export-cloud-draft')){window.LZCloudContent.download(content);return;}
  if(b.dataset.open){
+  returnFocus={open:b.dataset.open,stage:b.closest('[data-stage-id]')?.dataset.stageId??null};
   opts.onRoute?.(exerciseRoute(),'replace');
   addedTo=null;detail=b.dataset.open;opts.onRoute?.(exerciseRoute());
   saved.recent=[detail,...saved.recent.filter(id=>browseKey(id)!==browseKey(detail))].slice(0,30);
@@ -1823,11 +1824,9 @@ host.onclick=async ev=>{
   return;
  }
  if(b.hasAttribute('data-back')){
-  const id=detail;
-  detail=null;addedTo=null;opts.onRoute?.(exerciseRoute(),'back');
-  draw();
-  const prior=[...host.querySelectorAll('[data-open]')].find(card=>card.dataset.open===id);
-  (prior||host.querySelector('[data-browse-heading]'))?.focus();
+  detail=null;addedTo=null;
+  if(opts.onRoute?.(exerciseRoute(),'back'))return;
+  draw();focusExerciseRoute();
   return;
  }
  if(b.hasAttribute('data-clear-search')){
@@ -1858,7 +1857,10 @@ host.onclick=async ev=>{
  }
  if(b.hasAttribute('data-add-personal')){personalDialog();return;}
  const browseStep=b.matches('[data-tab],[data-region],[data-cat],[data-group],[data-family],[data-path],[data-menu-back]');
- if(browseStep)opts.onRoute?.(exerciseRoute(),'replace');
+ if(browseStep){
+   opts.onRoute?.(exerciseRoute(),'replace');
+   returnFocus=null;
+ }
  if(b.dataset.fav){
   const id=b.dataset.fav;
   saved.favorites=favorite(id)?saved.favorites.filter(item=>browseKey(item)!==browseKey(id)):[...saved.favorites,id];
@@ -1932,9 +1934,23 @@ host.onsubmit=ev=>{
  paintCloudStatus();window.scrollTo(0,top);
 };
 function personalDialog(){if(destroyed)return;personalModal?.close();let dialog=document.createElement('dialog');personalModal=dialog;dialog.className='lze-dialog';dialog.innerHTML='<form><h2>Add Personal Exercise</h2><label>Name<input name="name" required maxlength="160"></label><label>Collection<select name="collection">'+categories.filter(c=>c[0]!=='all').map(([id,title])=>'<option value="'+id+'">'+title+'</option>').join('')+'</select></label><label>Explanation<textarea name="explanation" rows="4"></textarea></label><label>Demonstration URL<input name="video" type="url" placeholder="https://"></label><div class="lze-guide-top">'+button('Cancel','data-cancel')+'<button class="lze-button">Save Personal Exercise</button></div><p role="alert" data-error></p></form>';document.body.append(dialog);dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();dialog.onclose=()=>{if(personalModal===dialog)personalModal=null;dialog.remove();};dialog.querySelector('form').onsubmit=ev=>{ev.preventDefault();if(destroyed)return;const data=new FormData(ev.target),name=data.get('name').trim(),video=data.get('video').trim();if(!name)return;if(video&&!safeLink(video)){dialog.querySelector('[data-error]').textContent='Enter a valid video URL.';return;}const id='personal:'+Date.now()+':'+Math.random().toString(36).slice(2);saved.personal.push({id,name,kind:'exercise',provider:'personal',collection:data.get('collection'),sections:[]});saved.edits[id]={explanation:data.get('explanation').trim(),video};if(persist()){detail=id;dialog.close();draw();}};dialog.showModal();}
-function exerciseRoute(){return {detail,tab,cat,group,family,kind,q,page,path,region,favoritesOnly,recentOnly};}
+function exerciseRoute(){return {detail,tab,cat,group,family,kind,q,page,path,region,favoritesOnly,recentOnly,returnFocus};}
+function focusExerciseRoute(){
+ let target=detail?host.querySelector('[data-guide-heading]'):null;
+ if(!detail&&returnFocus){
+   target=[...host.querySelectorAll('[data-open]')].find(b=>b.dataset.open===returnFocus.open&&
+     (returnFocus.stage===null||b.closest('[data-stage-id]')?.dataset.stageId===returnFocus.stage));
+ }
+ target=target||host.querySelector('[data-browse-heading]');
+ if(!target)return false;
+ target.focus({preventScroll:true});
+ const box=target.getBoundingClientRect();
+ if(box.bottom<=0||box.top>=document.documentElement.clientHeight)target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+ return true;
+}
 if(opts.route){
  const r=opts.route;
+ returnFocus=r.returnFocus||null;
  tab=['catalog','pattern','muscle','pathways'].includes(r.tab)?r.tab:tab;
  cat=r.cat||cat;group=r.group||group;family=r.family||family;kind=r.kind||kind;
  q=typeof r.q==='string'?r.q:'';page=Number.isInteger(r.page)&&r.page>=0?r.page:0;
@@ -1952,7 +1968,7 @@ draw();if(content)unsubscribe=content.subscribe(state=>{
      submitted.clear();
    }
    paintCloudStatus();
- });return {route:exerciseRoute,refresh:draw,flush:flushExercise,async destroy(options={}){if(destroyed)return;destroyed=true;lifecycle.abort();releaseSignal();unsubscribe();personalModal?.close();personalModal=null;host.onclick=host.oninput=host.onchange=host.onsubmit=host.onpointerdown=host.onpointermove=host.onpointerup=host.onpointercancel=host.onlostpointercapture=host.onkeydown=null;resetPathOrders();try{await content?.close({discard:true});}finally{host.innerHTML='';}}};
+ });return {route:exerciseRoute,focusRoute:focusExerciseRoute,refresh:draw,flush:flushExercise,async destroy(options={}){if(destroyed)return;destroyed=true;lifecycle.abort();releaseSignal();unsubscribe();personalModal?.close();personalModal=null;host.onclick=host.oninput=host.onchange=host.onsubmit=host.onpointerdown=host.onpointermove=host.onpointerup=host.onpointercancel=host.onlostpointercapture=host.onkeydown=null;resetPathOrders();try{await content?.close({discard:true});}finally{host.innerHTML='';}}};
 }
 window.LZExercises={mount,categories,baseRecords:()=>base,refreshBase,findExercise,search,classify,memberships,mobilityRegions,mobilityRegionsFor,paths:pathData};
 })();
@@ -3220,7 +3236,17 @@ root.addEventListener('submit',async event=>{
  }
 });
 root.addEventListener('click',async event=>{if(!event.target.closest('[data-add-student]'))return;try{await leaveWorkspace();addStudent()}catch(e){error(e)}});
-async function bootstrap(){try{if(location.hash)history.replaceState(null,'',location.pathname);session=LZLocal.openWorkspace();if(!session)return login();const access=await api('session');member=access.member;if(member.role==='teacher')await teacherHome();else{await loadOwner(member.id,member.username||member.email);roster()}account();}catch(e){if(workspaceActive)preserveDraft();if(e.status===401||e.status===403){LZCloud.clearSession?.();session=null;}member=null;owner=null;current=null;workspaceActive=false;athletes.length=0;if(session){screen.innerHTML='<main><section class="new-profile"><h1>Connection Interrupted</h1><p>Your saved work remains online. Reconnect to open your workspace.</p><button type="button" class="primary" data-retry-connection>Try Again</button><button type="button" data-change-login>Use Another Username</button></section></main>';say(e.message||'Could not connect to Learning Zone.');}else{login();say(e.message||'Please sign in again.');}window.dispatchEvent(new Event('lz-account-change'));}}
+let bootTask=null;
+async function bootstrap(){
+ const task=openAccount();
+ bootTask=task;
+ try{await task;}finally{
+   if(bootTask===task){
+     bootTask=null;window.dispatchEvent(new Event('lz-workspace-ready'));
+   }
+ }
+}
+async function openAccount(){try{if(location.hash)history.replaceState(null,'',location.pathname);session=LZLocal.openWorkspace();if(!session)return login();const access=await api('session');member=access.member;if(member.role==='teacher')await teacherHome();else{await loadOwner(member.id,member.username||member.email);roster()}account();}catch(e){if(workspaceActive)preserveDraft();if(e.status===401||e.status===403){LZCloud.clearSession?.();session=null;}member=null;owner=null;current=null;workspaceActive=false;athletes.length=0;if(session){screen.innerHTML='<main><section class="new-profile"><h1>Connection Interrupted</h1><p>Your saved work remains online. Reconnect to open your workspace.</p><button type="button" class="primary" data-retry-connection>Try Again</button><button type="button" data-change-login>Use Another Username</button></section></main>';say(e.message||'Could not connect to Learning Zone.');}else{login();say(e.message||'Please sign in again.');}window.dispatchEvent(new Event('lz-account-change'));}}
 root.addEventListener('click',event=>{if(event.target.closest('[data-retry-connection]'))bootstrap();else if(event.target.closest('[data-change-login]')){LZCloud.clearSession?.();session=null;login();}});
 window.addEventListener('lz-cloud-auth-required',()=>{if(workspaceActive)preserveDraft();clearTimeout(saveTimer);++loadSequence;session=null;member=null;owner=null;current=null;workspaceActive=false;pendingRecovery=null;athletes.length=0;login();say('Your session expired. Sign in again to continue.');});
 window.addEventListener('lz-cloud-session-change',event=>{if(!event.detail?.fromAnotherTab)return;if(workspaceActive)preserveDraft();clearTimeout(saveTimer);++loadSequence;session=null;member=null;owner=null;current=null;workspaceActive=false;pendingRecovery=null;athletes.length=0;bootstrap();});
@@ -4060,7 +4086,7 @@ async function restoreHistoryOwner(id){
  }
  return loadOwner(id,name);
 }
-window.LZStudent={restoreHistoryOwner,programRoute(){return {athlete:current?.id||null};},context(){return {username:member?.username||'',admin:member?.role==='teacher',workspace:workspaceName,owner,editing:!!current,onProgramBoard:!!current&&!sheetTarget&&view==='workouts',member:member?clone(member):null};},async saveAndReturn(){return confirmSaveAndReturn();},async programs({openBoard=false,route}={}){if(!member)return login();if(!workspaceActive)await loadOwner(member.id,member.username);
+window.LZStudent={get bootTask(){return bootTask;},restoreHistoryOwner,programRoute(){return {athlete:current?.id||null};},context(){return {username:member?.username||'',admin:member?.role==='teacher',workspace:workspaceName,owner,editing:!!current,onProgramBoard:!!current&&!sheetTarget&&view==='workouts',member:member?clone(member):null};},async saveAndReturn(){return confirmSaveAndReturn();},async programs({openBoard=false,route}={}){if(!member)return login();if(!workspaceActive)await loadOwner(member.id,member.username);
  if(route){const target=athletes.find(a=>a.id===route.athlete&&!a.archived)||null;if(target!==current){current=target;resetComparison();}}
  if(current){if(openBoard)selectProgramLayout('sheet');render();}else roster();account();},async students(){if(member?.role==='teacher')await teacherHome();},async leave(){await leaveWorkspace();},createFromCase:openCaseProgram,async addExercise(data){if(!current){
  if(!workspaceActive)await loadOwner(member.id,member.username,false,true);
@@ -4148,7 +4174,7 @@ function validRoute(route){
 function writeRoute(zone,detail={},mode='push'){
  const old=history.state?.lzWorkspace,valid=validRoute(old),previous=valid?old:null;
  const c=LZStudent.context(),scope=contentContext(),key=JSON.stringify([scope,detailKey(zone,detail)]);
- if((mode==='back'||mode==='saved')&&previous?.previous===key){history.back();return;}
+ if((mode==='back'||mode==='saved')&&previous?.previous===key){history.back();return true;}
  const replace=mode==='replace'||mode==='saved'||!previous||previous.key===key;
  const entry={session:routeSession,scope,actor:c.member.id,owner:c.owner||c.member.id,zone,key,detail,
    position:replace?(previous?.position||0):previous.position+1,
@@ -4159,8 +4185,8 @@ function writeRoute(zone,detail={},mode='push'){
  displayedRoute=entry;
 }
 function recordDetail(zone,detail,mode){
- if(changingRoute||active!==zone||!routeScope||routeScope!==contentContext()||!LZStudent.context().member)return;
- writeRoute(zone,detail,mode);
+ if(changingRoute||LZStudent.bootTask||active!==zone||!routeScope||routeScope!==contentContext()||!LZStudent.context().member)return;
+ return writeRoute(zone,detail,mode);
 }
 function syncHistory(){
  const c=LZStudent.context();
@@ -4168,7 +4194,7 @@ function syncHistory(){
    if(routeScope){routeScope='';displayedRoute=null;undoPopTo=null;history.replaceState({...history.state,lzWorkspace:null},'');newRouteSession();}
    return;
  }
- if(!c.admin&&!c.owner)return;
+ if(LZStudent.bootTask||(!c.admin&&!c.owner))return;
  const scope=contentContext();
  if(routeScope===scope)return;
  const changingOwner=!!routeScope;
@@ -4180,6 +4206,7 @@ function syncHistory(){
 }
 function navigate(zone,options={}){
  const next=navigation.catch(()=>{}).then(async()=>{
+   if(LZStudent.bootTask)await LZStudent.bootTask;
    // Refresh the list's filters before leaving it, including searches performed since the last history entry.
    if(!options.restore&&routeScope&&validRoute(history.state?.lzWorkspace)&&active===history.state.lzWorkspace.zone)
      writeRoute(active,currentDetail(),'replace');
@@ -4195,6 +4222,14 @@ function navigate(zone,options={}){
    if(sequence!==popSequence)return completed;
    if(completed&&LZStudent.context().member){
      routeScope=contentContext();writeRoute(active,currentDetail(),'replace');
+     if(options.restore&&!document.querySelector('dialog:modal')&&!libraryInstance?.focusRoute?.()){
+       const panel=extra.hidden?board:extra;
+       if(!panel.contains(document.activeElement)){
+         const title=panel.querySelector('h1, h2')||document.querySelector('#workspace-content');
+         if(!title.hasAttribute('tabindex'))title.tabIndex=-1;
+         title.focus({preventScroll:true});
+       }
+     }
    }else if(options.restore&&displayedRoute&&validRoute(displayedRoute)){
      const offset=displayedRoute.position-options.restore.position;
      if(offset){undoPopTo=displayedRoute.position;history.go(offset);}
@@ -4204,14 +4239,55 @@ function navigate(zone,options={}){
  });
  navigation=next;return next;
 }
+// Keep a native Back press inside an open workspace dialog until its normal cancel/save path finishes.
+let dismissAfterTraversal=null,firstPageDialog=null,returningFromDialog=false;
+function activeDialog(){
+ const focused=document.activeElement?.closest('dialog:modal');
+ return focused||[...document.querySelectorAll('dialog:modal')].at(-1)||null;
+}
+function dismissDialog(dialog){
+ if(!dialog?.open)return;
+ if(typeof dialog.requestClose==='function')dialog.requestClose();
+ else if(dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dialog.close();
+}
+// Settings and Help can be opened from the very first workspace page, even when the preceding history entry is another site.
+const primaryDialogs={'lz-appearance-dialog':'appearance-settings-button','help-dialog':'help-button'};
+new MutationObserver(changes=>{
+ for(const {target} of changes){
+   const opener=primaryDialogs[target.id];
+   if(!opener)continue;
+   const state=history.state;
+   if(target.open&&displayedRoute?.position===0&&validRoute(displayedRoute)&&!state?.lzDialog){
+     firstPageDialog={dialog:target,opener,key:displayedRoute.key};
+     history.pushState({...state,lzDialog:target.id},'');
+   }else if(!target.open&&state?.lzDialog===target.id){
+     returningFromDialog=true;history.back();
+   }
+ }
+}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
 window.addEventListener('popstate',event=>{
  popSequence++;
  const route=event.state?.lzWorkspace;
  if(!validRoute(route)){if(LZStudent.context().member)writeRoute(active,currentDetail(),'replace');return;}
- if(undoPopTo===route.position){undoPopTo=null;displayedRoute=route;return;}
+ if(undoPopTo===route.position){
+   undoPopTo=null;displayedRoute=route;
+   const dialog=dismissAfterTraversal;dismissAfterTraversal=null;dismissDialog(dialog);return;
+ }
+ if(returningFromDialog){returningFromDialog=false;return;}
+ if(firstPageDialog?.key===route.key&&displayedRoute?.key===route.key&&route.position===0){
+   if(event.state?.lzDialog===firstPageDialog.dialog.id&&!firstPageDialog.dialog.open){
+     document.getElementById(firstPageDialog.opener)?.click();return;
+   }
+   if(!event.state?.lzDialog&&firstPageDialog.dialog.open){dismissDialog(firstPageDialog.dialog);return;}
+ }
+ const dialog=activeDialog(),offset=(displayedRoute?.position??route.position)-route.position;
+ if(dialog&&offset&&validRoute(displayedRoute)){
+   undoPopTo=displayedRoute.position;dismissAfterTraversal=dialog;history.go(offset);return;
+ }
  navigate(route.zone,{restore:route});
 });
 window.addEventListener('lz-account-change',()=>queueMicrotask(syncHistory));
+window.addEventListener('lz-workspace-ready',syncHistory);
 
 async function performNavigate(zone,options,enterZone){let c=window.LZStudent?.context();if(!c?.username)zone='programs';try{if(options.fromMain&&zone==='programs'&&active==='programs'&&c?.onProgramBoard){if(!await LZStudent.saveAndReturn())return false;}await closeContent();document.querySelector('#shell-status').hidden=true;if(zone!==active)await LZStudent.leave();if(options.restore&&zone!=='students'&&!await LZStudent.restoreHistoryOwner(options.restore.owner))zone='students';c=window.LZStudent?.context();if(!c?.username)zone='programs';extra.onclick=extra.oninput=extra.onchange=extra.onsubmit=null;extra.className='';active=zone;enterZone();const routes={route:options.restore?.detail,onRoute:(detail,mode)=>recordDetail(zone,detail,mode)};heading.hidden=zone!=='programs';document.querySelectorAll('[data-nav]').forEach(b=>{if(b.dataset.nav===zone)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});heading.hidden=zone!=='programs';heading.innerHTML='<div class="eyebrow">'+(zone==='programs'?'YOUR PROGRAMMING WORKSPACE':'LEARNING ZONE')+'</div><h1>'+labels[zone]+'</h1><p>'+descriptions[zone]+'</p>';document.querySelector('#breadcrumb').textContent='Workspace / '+labels[zone];board.hidden=!['programs','students'].includes(zone);extra.hidden=['programs','students'].includes(zone);if(zone==='programs')await LZStudent.programs({openBoard:options.fromMain,route:options.restore?.detail});if(zone==='students')await LZStudent.students();if(zone==='exercises')libraryInstance=await mountContent(LZExercises,extra,{...routes,username:(c.owner||c.member.id),admin:c.admin,onAddExercise:e=>LZStudent.addExercise(e),returnToWorkout:async day=>{await navigate('programs');if(active==='programs')showMessage('Exercise added to '+day+'.');}});if(zone==='anatomy')libraryInstance=await mountContent(LZAnatomy,extra,{username:(c.owner||c.member.id),admin:c.admin});if(zone==='cases')libraryInstance=await mountContent(LZCases,extra,{...routes,username:(c.owner||c.member.id),admin:c.admin,onCreateAthlete:async data=>{if(await LZStudent.createFromCase(data))await navigate('programs');}});if(zone==='library')libraryInstance=await mountContent(LZLibrary,extra,{...routes,username:(c.owner||c.member.id),admin:c.admin});if(zone==='whiteboard')libraryInstance=await mountContent(LZWhiteboard,extra,{username:(c.owner||c.member.id),admin:c.admin});refreshAccount();iconify();return true;}catch(e){showMessage(e.message,true);return false;}}
 function showMessage(message,error=false){
@@ -4239,7 +4315,7 @@ async function openLocalImport(){try{if(!LZStudent.context().admin)throw Error('
 document.querySelector('#complete-backup').addEventListener('click',async event=>{const button=event.currentTarget;button.disabled=true;try{await flushContent();await LZStudent.leave();const data=await LZLocal.backup(),a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.href=url;a.download='Learning_Zone_Online_Workspaces.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);showMessage('Online student accounts and program workspaces exported. This export does not include PDF files or shared reference content.');}catch(e){showMessage(e.message,true);}finally{button.disabled=false;}});
 document.querySelector('#restore-complete').addEventListener('click',openLocalImport);
 window.addEventListener('lz-cloud-import-complete',async()=>{try{await closeContent();await LZStudent.leave();await LZStudent.students();showMessage('Local import finished. Review the import report for any skipped items.');}catch(e){showMessage(e.message,true);}});
-window.LZShell={navigate,recordDetail,refreshAccount,showMessage,flushContent,closeContent};refreshAccount();if(LZStudent.context().admin&&!LZStudent.context().owner)dashboardChrome();iconify();
+window.LZShell={navigate,recordDetail,refreshAccount,showMessage,flushContent,closeContent};refreshAccount();if(LZStudent.context().admin&&!LZStudent.context().owner)dashboardChrome();syncHistory();iconify();
 })();
 </script><script src="appearance-settings.js?v=0406d41479bd"></script>
-<link rel="stylesheet" href="teaching-board.css?v=builder-only"><script src="teaching-board.js?v=compact-views"></script><link rel="stylesheet" href="athlete-program.css?v=compact-views"></body></html>
+<link rel="stylesheet" href="teaching-board.css?v=builder-only"><script src="teaching-board.js?v=80484e28cecd"></script><link rel="stylesheet" href="athlete-program.css?v=compact-views"></body></html>

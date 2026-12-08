@@ -41,7 +41,17 @@ function matches(record,query){if(root.LZIdentity?.matches(record,query))return 
 function guide(record,g,d){const c=correction(record);return {g:c?.guide?{...(g||{}),...c.guide}:g,d:{...d,...(c?.explanation?{explanation:c.explanation}:{}),...Object.fromEntries(['video','source','creator','title','playbackStatus','embedIssue','definitionStatus','definitionNote','contentIssue','videoIssue'].filter(k=>c&&Object.hasOwn(c,k)).map(k=>[k,c[k]])),...(c?.illustration&&root.document?.baseURI?{video:new URL('exercise-demo.html?v=20261127-hip-hinge#'+c.illustration,root.document.baseURI).href}:{})}};}
 function unavailable(value){const id=youtubeId(value),entries=root.LZExerciseUnavailableVideos||[];return entries.some(row=>typeof row==='string'?(row===id||canonicalMediaUrl(row)===canonicalMediaUrl(value)):row.videoId===id&&Boolean(id));}
 function excludedVideo(record,value){const key=canonicalMediaUrl(value);return (correction(record)?.excludeVideos||[]).some(url=>canonicalMediaUrl(url)===key);}
-function browseKey(record){const alias=correction(record)?.browseAs;if(alias)return alias;if(record?.provider!=='core')return record?.id;return root.LZIdentity?.resolve(record)?.id||record.id;}
+// These pairs have the same explanation and demonstration. Original records and saved IDs remain addressable.
+const equivalentGuides={
+ 'exercise:hollow-hold':'exercise:hollow-body-hold',
+ 'source:catalyst-exercise-135':'exercise:ab-wheel-rollout',
+ 'exercise:knee-extension':'exercise:leg-extension',
+ 'source:catalyst-exercise-86':'exercise:stiff-leg-deadlift'
+};
+function browseKey(record){
+ const key=correction(record)?.browseAs||(record?.provider==='core'&&root.LZIdentity?.resolve(record)?.id)||record?.id;
+ return Object.hasOwn(equivalentGuides,key)?equivalentGuides[key]:key;
+}
 // Collections are browsing descriptors. Never rewrite an exercise identity or saved record.
 const categories=[['all','All Exercises'],['weightlifting','Weightlifting'],['gymnastics','Gymnastics'],['weights','External Weights'],['bodyweight','Bodyweight'],['jumps','Jumps And Plyometrics'],['mobility','Mobility And Warm Up'],['conditioning','Conditioning']];
 const collectionIds=new Set(categories.map(([id])=>id).filter(id=>id!=='all'));

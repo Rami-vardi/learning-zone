@@ -1,5 +1,27 @@
 /* Exercise guide corrections, keyed by persistent catalog IDs. */
 window.LZExerciseReview = {
+ "exercise:b-skip": {
+  "video": "https://www.youtube.com/watch?v=U0JjbMMTOmw&t=112s&end=185",
+  "source": "https://www.youtube.com/watch?v=U0JjbMMTOmw&t=112s"
+ },
+ "exercise:foam-roller-upper-back-extension": {
+  "video": "https://www.youtube.com/watch?v=hhvHpsxKjXw&t=242s&end=267",
+  "source": "https://www.youtube.com/watch?v=hhvHpsxKjXw&t=242s"
+ },
+ "exercise:8-horse-stance-squats": {
+  "video": "https://www.youtube.com/watch?v=iLs2Y2NyTb0&t=10s&end=25",
+  "source": "https://www.youtube.com/watch?v=iLs2Y2NyTb0&t=10s"
+ },
+ "exercise:machine-chest-fly": {
+  "video": "https://www.youtube.com/watch?v=ON8kg47QpOY&t=36s&end=90",
+  "source": "https://www.youtube.com/watch?v=ON8kg47QpOY&t=36s"
+ },
+ "exercise:db-push-press": {
+  "excludeVideos": ["https://www.youtube.com/watch?v=rnN3pYswScE"]
+ },
+ "exercise:arch-hollow-swings": {
+  "excludeVideos": ["https://www.youtube.com/watch?v=1bSVeLfzLFs"]
+ },
  "exercise:back-extension": {
   "definitionNote": "",
   "videoIssue": "",
@@ -1106,12 +1128,14 @@ window.LZExerciseReview = {
   "browseAs": "exercise:burpees"
  },
  "exercise:power-clean": {
+  "excludeVideos": ["https://www.youtube.com/watch?v=0aP3tgKZcHQ"],
   "browseAs": "exercise:power-clean"
  },
  "source:catalyst-exercise-67": {
   "browseAs": "exercise:power-clean"
  },
  "exercise:leg-lift": {
+  "excludeVideos": ["https://www.youtube.com/watch?v=pOohsPZf34M"],
   "lens": {
    "muscle": "core",
    "muscleStatus": "classified"

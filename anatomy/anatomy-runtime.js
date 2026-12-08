@@ -3,7 +3,7 @@ window.azCleanSceneData={
     hike:{region:'pelvis',title:'Pelvic Hike / Drop',positive:'Pelvic Hike',negative:'Pelvic Drop',pairPositive:'Hike + Internal Rotation',pairNegative:'Drop + External Rotation',local:'The selected side of the pelvis rises or lowers. Hip rotation stays separate in Local view.',chain:'The selected side of the pelvis rises or lowers, paired with hip rotation in this teaching preset.',reference:'Focus: {side} hemipelvis and {side} hip. Pelvic elevation and hip rotation are separate movements.',source:'Jamie Smith, Hip Rotation Continuum, visible at approximately 1:00 in Everyone NEEDS Hip Internal Rotation. The slide pairs hip hike with internal rotation and hip drop with external rotation.',note:'Selected hemipelvis is labeled. This is a paired movement example; hiking the pelvis does not automatically create axial hip rotation.'},
     tilt:{region:'pelvis',title:'Anterior / Posterior Pelvic Tilt',positive:'Anterior Pelvic Tilt',negative:'Posterior Pelvic Tilt',local:'Follow the front and back of the pelvis relative to the stationary femurs.',chain:'See the same tilt in the context of the entire body.',reference:'The pelvis rotates in the sagittal plane about a transverse axis through the hip centers.',source:'Lewis et al. (2017), The Human Pelvis: Variation in Structure and Function During Gait.',note:'During anterior tilt the front of the pelvis moves forward and down relative to the back. Posterior tilt reverses that motion. The whole body view keeps the thighs and trunk as stationary references.'},
     hip:{region:'femur',title:'Femoral Internal / External Rotation at the Hip',positive:'Femoral Internal Rotation',negative:'Femoral External Rotation',local:'Watch the front of the selected femur turn toward or away from the midline.',chain:'The same femoral rotation is shown with the lower leg and the rest of the body visible.',reference:'The pelvis is the reference. The femoral head and the center of the knee define the axis.',source:'Neumann (2010), Kinesiology of the Hip: A Focus on Muscular Actions. Lewis et al. (2017), The Human Pelvis: Variation in Structure and Function During Gait.',note:'This illustration shows the femur moving relative to a stationary pelvis. In a weight-bearing task, the pelvis can also rotate relative to a supported femur.'},
-    ribs:{region:'ribs',title:'Rib Motion During Breathing',positive:'Inhalation / Expansion',negative:'Exhalation / Return',pairPositive:'Inhalation / Expansion',pairNegative:'Exhalation / Return',local:'Explore the ribs elevating and widening. Use Front or Oblique view to follow lateral expansion.',chain:'Explore rib motion with the spine and pelvis visible as context. Breathing stays separate from the global movement presets.',reference:'Reference: thoracic spine. Lateral expansion and a whole ribcage shift are different movements.',source:'Training Model’s ribcage, spine and breathing curriculum; Rami’s movement course, chapter on the axial skeleton and breathing.',note:'The animation shows rib and sternum motion. Rib angles are illustrative. Switch to Muscle Lens to see the diaphragm descend as the ribs rise. The model does not calculate lung volume.'},
+    ribs:{region:'ribs',title:'Rib Motion During Breathing',positive:'Inhalation / Expansion',negative:'Exhalation / Return',pairPositive:'Inhalation / Expansion',pairNegative:'Exhalation / Return',local:'Explore the ribs elevating and widening. Use Front or Oblique view to follow lateral expansion.',chain:'Explore rib motion with the spine and pelvis visible as context. Breathing stays separate from the global movement presets.',reference:'Reference: thoracic spine. Lateral expansion and a whole ribcage shift are different movements.',source:'Training Model’s ribcage, spine and breathing curriculum; Rami’s movement course, chapter on the axial skeleton and breathing.',note:'The animation shows rib and sternum motion. Rib angles are illustrative. Select Add Muscle to see the diaphragm descend as the ribs rise. The model does not calculate lung volume.'},
     ribshift:{region:'ribs',title:'Posterior / Anterior Ribcage Shift',positive:'Posterior Shift',negative:'Anterior Shift',pairPositive:'Posterior Shift + Protraction',pairNegative:'Anterior Shift + Retraction',local:'Move the ribcage backward or forward relative to the pelvis, without making it expand.',chain:'Pair the ribcage shift with scapular movement around the thoracic surface.',reference:'Reference: pelvis. Translation of the ribcage is shown separately from rib expansion.',source:'Jamie presentation, slide 61. The pectoralis major example pairs a posterior ribcage shift with scapular protraction, and an anterior shift with retraction.',note:'A contextual teaching association. Rib translation does not automatically cause breathing expansion.'},
     scapula:{region:'scapula',title:'Protraction / Retraction',positive:'Scapular Protraction',negative:'Scapular Retraction',pairPositive:'Protraction + Posterior Shift',pairNegative:'Retraction + Anterior Shift',local:'Watch the scapula move around the ribcage, rather than moving straight out into space.',chain:'Follow scapular motion together with the paired ribcage shift.',reference:'Reference: ribcage. Use Back or Oblique view to see both scapulae clearly.',source:'Jamie presentation, slides 61 and 64, covering scapular and ribcage relationships and proximal reorientation.',note:'Schematic scapulothoracic motion. Protraction/retraction is separate from scapular tilt and upward/downward rotation.'},
     foot:{region:'foot',title:'Pronation / Supination',positive:'Pronation',negative:'Supination',pairPositive:'Pronation + Internal Rotation + Adduction',pairNegative:'Supination + External Rotation + Abduction',local:'Follow the heel and medial arch as the foot changes shape under load.',chain:'A loaded-leg teaching example links foot pronation with tibial and femoral internal rotation and hip adduction.',reference:'Watch the calcaneus move relative to the talus. In Chain view, follow the femur relative to the pelvis while the foot stays supported.',source:'Souza et al. (2010), Temporal couplings between rearfoot-shank complex and hip joint during walking. Chida et al. (2022), Comparing the effects of excessive foot pronation on the pelvis and lower limb alignment between the extended and flexed knee positions. These studies support a contextual loading example.',note:'The shaded sole shows illustrative soft-tissue contact, not measured pressure; bones remain above the ground. Pronation lowers the medial arch and broadens midfoot contact in this loading example; supination raises the arch and reduces medial contact. The pronation and hip adduction association depends on task and knee position. This schematic uses a slightly flexed, loaded leg. Motion paths and amounts illustrate the relationship; they are not recorded participant data. Visual references: BioDigital, Visible Body and Complete Anatomy. Original procedural meshes; their proprietary models have not been copied.'},
@@ -60,7 +60,7 @@ window.azAppliedScenes.bench={
  title:'Bench Press',wholeChainOnly:true,labels:['Arm Motion','Whole Chain'],ends:['Top','Bottom'],view:'oblique',
  captions:{a:['Begin supine on the bench with the bar above the shoulders.','The upper arms lower beside the trunk as the elbows bend.','The bar is near the chest and the upper arms are beside the trunk.'],b:['The pelvis is in APT and the scapulae remain retracted against the bench.','Follow the visible scapulae holding relative retraction as the bar lowers.','The lumbar arch and supported pelvis remain visible near the bottom.']},
   source:'Jamie Smith’s course slide 63 links the traditional bench setup with scapular retraction, posterior scapular tilt and anterior ribcage shift. The APT and leg drive combination is Rami’s proposed teaching preset.',
- note:'This is an illustrative setup comparison. Leg drive is represented as a support cue, with no calculated force. The head, upper back and pelvis remain supported by the bench.'
+ note:'This model shows one bench press setup. Leg drive is represented as a support cue, with no calculated force. The head, upper back and pelvis remain supported by the bench.'
 };
 
 window.azAppliedScenes.lunge={
@@ -122,8 +122,8 @@ window.azAppliedScenes.squatcom={
 
 (function(){
 'use strict';
-const modelCredits="The skull, pelvis, vertebrae, ribs, sternum, and bones of the limbs, hands and feet use simplified, fitted <a href=\"https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html\" target=\"_blank\" rel=\"noreferrer\">BodyParts3D</a> surfaces, © The Database Center for Life Science, <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>. Three.js is licensed under MIT.";
-const markup="<div id=\"lz-anatomy-zone\">\n<section class=\"azc-explorer\" aria-label=\"Interactive movement explorer\">\n      <div class=\"azc-toolbar\">\n        <div class=\"azc-pickers\">\n        <label class=\"azc-movement\" id=\"azc-body-field\">Body Movements<select id=\"azc-body-movement\" class=\"cursor-interaction\">\n          <option value=\"\" disabled selected>Choose A Body Movement</option>\n          <optgroup label=\"Pelvis &amp; Hip\"><option value=\"hike\">Pelvic Hike / Drop</option><option value=\"tilt\">Anterior / Posterior Pelvic Tilt</option><option value=\"hip\">Femoral Internal / External Rotation At The Hip</option></optgroup>\n          <optgroup label=\"Ribcage\"><option value=\"ribs\">Rib Motion During Breathing</option><option value=\"ribshift\">Posterior / Anterior Ribcage Shift</option></optgroup>\n          <optgroup label=\"Scapula\"><option value=\"scapula\">Protraction / Retraction</option></optgroup>\n          <optgroup label=\"Foot &amp; Ankle\"><option value=\"foot\">Pronation / Supination</option></optgroup>\n          <optgroup label=\"Whole Chain\"><option value=\"chain\">Pelvis, Ribcage &amp; Scapula</option></optgroup>\n        </select></label>\n        <label class=\"azc-movement is-active\" id=\"azc-exercise-field\">Exercises<select id=\"azc-exercise\" class=\"cursor-interaction\">\n          <option value=\"\" disabled>Choose An Exercise</option>\n          <option value=\"rdl\">Romanian Deadlift</option><option value=\"deadlift_types\">Deadlift Body Types</option><option value=\"squat\">Back Squat</option><option value=\"squat_types\">Back Squat Body Types</option><option value=\"squatcom\">Squat COM Comparison</option><option value=\"lunge\" selected>Lunge</option><option value=\"bulgarian_split_squat\">Bulgarian Split Squat</option><option value=\"press\">Seated Dumbbell Press</option><option value=\"row\">Seated Machine Row</option><option value=\"pullup\">Pull-Up</option><option value=\"dips\">Bar Dips</option><option value=\"pushup\">Push-Up</option><option value=\"bench\">Bench Press</option><option value=\"tension\">Tension &amp; DOF</option>\n        </select></label>\n        </div>\n      </div>\n      <div id=\"azc-tension-pane\" hidden></div>\n      <div class=\"azc-stage-area\">\n        <div class=\"azc-stage-title\"><h2 id=\"azc-title\">Lunge</h2><span id=\"azc-focus\">Right Front Leg Loading</span></div>\n        <div id=\"azc-stage\" role=\"img\" aria-label=\"Interactive schematic anatomy. Drag to rotate and scroll to zoom.\"></div>\n        <div id=\"azc-com-grid\" class=\"azc-com-grid\" hidden><section class=\"azc-com-panel\"><h3>Goblet Squat</h3><p>Dumbbell held at the chest</p><div class=\"azc-com-stage\" id=\"azc-com-cgoblet\" role=\"img\" aria-label=\"Goblet squat model\"></div></section><section class=\"azc-com-panel\"><h3>Heels Raised</h3><p>Bar on back, heels on a visible wedge</p><div class=\"azc-com-stage\" id=\"azc-com-cheels\" role=\"img\" aria-label=\"Heel elevated squat model\"></div></section><section class=\"azc-com-panel\"><h3>Safety Bar Squat</h3><p>The model places the 20 kg load at the midpoint between the plates.</p><div class=\"azc-com-stage\" id=\"azc-com-csafety\" role=\"img\" aria-label=\"Safety bar squat model\"></div></section></div><div id=\"azc-com-legend\" class=\"azc-com-legend\" hidden><span aria-hidden=\"true\"></span>The blue dot shows the lifter and load’s combined center of mass. Each posture is fitted to the same balance target underfoot.</div><div class=\"azc-stage-caption\"><span>Drag to rotate <b>·</b> Scroll to zoom</span><div class=\"azc-footer-details\"><span>Schematic anatomy</span><details id=\"azc-options\" class=\"azc-options\"><summary class=\"cursor-interaction\"><i data-lucide=\"sliders-horizontal\" aria-hidden=\"true\"></i>View &amp; Details</summary><div class=\"azc-options-panel\">\n          <label>Camera<select id=\"azc-camera\" class=\"cursor-interaction\"><option value=\"front\">Front</option><option value=\"oblique\">Oblique</option><option value=\"side\">Side</option><option value=\"back\">Back</option><option value=\"top\">Superior (from above)</option><option value=\"bottom\">Inferior (from below)</option></select></label>\n          <label id=\"azc-side-field\">Focus Side<select id=\"azc-side\" class=\"cursor-interaction\"><option value=\"right\">Right</option><option value=\"left\">Left</option></select></label>\n          <label class=\"azc-check\"><input id=\"azc-labels\" type=\"checkbox\">Show Anatomy Labels</label>\n          <label class=\"azc-check\"><input id=\"azc-ghost\" type=\"checkbox\">Show Neutral Reference</label>\n          <div class=\"azc-camera-zoom\" role=\"group\" aria-label=\"Camera zoom\"><button type=\"button\" id=\"azc-zoom-out\" class=\"azc-textbutton cursor-interaction\">Zoom Out</button><button type=\"button\" id=\"azc-zoom-in\" class=\"azc-textbutton cursor-interaction\">Zoom In</button></div>\n          <button type=\"button\" id=\"azc-camera-reset\" class=\"azc-textbutton cursor-interaction\">Reset Camera</button>\n          <details id=\"azc-source\"><summary class=\"cursor-interaction\">Model &amp; Sources<i data-lucide=\"chevron-down\" aria-hidden=\"true\"></i></summary><p id=\"azc-source-text\"></p><p id=\"azc-source-note\"></p><p>Jamie Smith course slides · <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC9603242/\" target=\"_blank\" rel=\"noreferrer\">Dips study</a> · <a href=\"https://pmc.ncbi.nlm.nih.gov/articles/PMC6221737/\" target=\"_blank\" rel=\"noreferrer\">Push-Up Plus study</a> · <a href=\"https://www.hrpub.org/journals/article_info.php?aid=7784\" target=\"_blank\" rel=\"noreferrer\">Bench Press Leg Drive study</a></p><p id=\"azc-com-source-links\" hidden><a href=\"https://pubmed.ncbi.nlm.nih.gov/30363042/\" target=\"_blank\" rel=\"noreferrer\">Safety squat bar study</a> · <a href=\"https://pubmed.ncbi.nlm.nih.gov/35877352/\" target=\"_blank\" rel=\"noreferrer\">Heel elevation study</a></p><p>" + modelCredits + "</p></details>\n        </div></details></div></div>\n      </div>\n      <div class=\"azc-bottom\" role=\"group\" aria-label=\"Movement playback\">\n        <div class=\"azc-slider-row\"><span id=\"azc-negative\">Top</span><input id=\"azc-range\" type=\"range\" min=\"0\" max=\"100\" value=\"12\" step=\"1\" aria-label=\"Movement position\"><span id=\"azc-positive\">Lower</span></div>\n        <div class=\"azc-bottom-actions\"><button type=\"button\" id=\"azc-play\" class=\"azc-play cursor-interaction\" aria-pressed=\"false\"><i data-lucide=\"play\" aria-hidden=\"true\"></i><span>Play</span></button><button type=\"button\" id=\"azc-reset\" class=\"azc-reset cursor-interaction\"><i data-lucide=\"rotate-ccw\" aria-hidden=\"true\"></i>Reset</button></div>\n        <div class=\"azc-loading-controls\"><div class=\"azc-mode\" role=\"group\" aria-label=\"Loading strategy\"><button type=\"button\" class=\"cursor-interaction\" data-azc-mode=\"local\" aria-pressed=\"true\">Front Leg Loading</button><button type=\"button\" class=\"cursor-interaction\" data-azc-mode=\"chain\" aria-pressed=\"false\">Rear Leg Loading</button></div><button id=\"azc-split-stance-option\" type=\"button\" class=\"azc-hike-option cursor-interaction\" aria-pressed=\"false\">More Front Leg Loading</button></div>\n        <p id=\"azc-explanation\" aria-live=\"polite\">Right foot forward, left foot behind. Follow the shift toward the front leg.</p>\n        <span id=\"azc-mode-hint\">Illustrative comparison</span>\n      </div>\n    </section>\n</div>";
+const modelCredits="<strong>Model credits</strong><br>The skull, pelvis, vertebrae, ribs, sternum, and bones of the limbs, hands and feet use simplified, fitted <a href=\"https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html\" target=\"_blank\" rel=\"noreferrer\">BodyParts3D</a> surfaces, © The Database Center for Life Science, <a href=\"https://creativecommons.org/licenses/by/4.0/\" target=\"_blank\" rel=\"noreferrer\">CC BY 4.0</a>. Three.js is licensed under MIT.";
+const markup="<div id=\"lz-anatomy-zone\">\n<section class=\"azc-explorer\" aria-label=\"Interactive movement explorer\">\n      <div class=\"azc-toolbar\">\n        <div class=\"azc-pickers\">\n        <label class=\"azc-movement\" id=\"azc-body-field\">Body Movements<select id=\"azc-body-movement\" class=\"cursor-interaction\">\n          <option value=\"\" disabled selected>Choose A Body Movement</option>\n          <optgroup label=\"Pelvis &amp; Hip\"><option value=\"hike\">Pelvic Hike / Drop</option><option value=\"tilt\">Anterior / Posterior Pelvic Tilt</option><option value=\"hip\">Femoral Internal / External Rotation At The Hip</option></optgroup>\n          <optgroup label=\"Ribcage\"><option value=\"ribs\">Rib Motion During Breathing</option><option value=\"ribshift\">Posterior / Anterior Ribcage Shift</option></optgroup>\n          <optgroup label=\"Scapula\"><option value=\"scapula\">Protraction / Retraction</option></optgroup>\n          <optgroup label=\"Foot &amp; Ankle\"><option value=\"foot\">Pronation / Supination</option></optgroup>\n          <optgroup label=\"Whole Chain\"><option value=\"chain\">Pelvis, Ribcage &amp; Scapula</option></optgroup>\n        </select></label>\n        <label class=\"azc-movement is-active\" id=\"azc-exercise-field\">Exercises<select id=\"azc-exercise\" class=\"cursor-interaction\">\n          <option value=\"\" disabled>Choose An Exercise</option>\n          <option value=\"rdl\">Romanian Deadlift</option><option value=\"deadlift_types\">Deadlift Body Types</option><option value=\"squat\">Back Squat</option><option value=\"squat_types\">Back Squat Body Types</option><option value=\"squatcom\">Squat COM Comparison</option><option value=\"lunge\" selected>Lunge</option><option value=\"bulgarian_split_squat\">Bulgarian Split Squat</option><option value=\"press\">Seated Dumbbell Press</option><option value=\"row\">Seated Machine Row</option><option value=\"pullup\">Pull-Up</option><option value=\"dips\">Bar Dips</option><option value=\"pushup\">Push-Up</option><option value=\"bench\">Bench Press</option><option value=\"tension\">Tension &amp; DOF</option>\n        </select></label>\n        </div>\n      </div>\n      <div id=\"azc-tension-pane\" hidden></div>\n      <div class=\"azc-stage-area\">\n        <div class=\"azc-stage-title\"><h2 id=\"azc-title\">Lunge</h2><span id=\"azc-focus\">Right Front Leg Loading</span></div>\n        <div id=\"azc-stage\" role=\"img\" aria-label=\"Interactive schematic anatomy. Drag to rotate and scroll to zoom.\"></div>\n        <div id=\"azc-com-grid\" class=\"azc-com-grid\" hidden><section class=\"azc-com-panel\"><h3>Goblet Squat</h3><p>Dumbbell held at the chest</p><div class=\"azc-com-stage\" id=\"azc-com-cgoblet\" role=\"img\" aria-label=\"Goblet squat model\"></div></section><section class=\"azc-com-panel\"><h3>Heels Raised</h3><p>Bar on back, heels on a visible wedge</p><div class=\"azc-com-stage\" id=\"azc-com-cheels\" role=\"img\" aria-label=\"Heel elevated squat model\"></div></section><section class=\"azc-com-panel\"><h3>Safety Bar Squat</h3><p>The model places the 20 kg load at the midpoint between the plates.</p><div class=\"azc-com-stage\" id=\"azc-com-csafety\" role=\"img\" aria-label=\"Safety bar squat model\"></div></section></div><div id=\"azc-com-legend\" class=\"azc-com-legend\" hidden><span aria-hidden=\"true\"></span>The blue dot shows the lifter and load’s combined center of mass. Each posture is fitted to the same balance target underfoot.</div><div class=\"azc-stage-caption\"><span>Drag to rotate <b>·</b> Scroll to zoom</span><div class=\"azc-footer-details\"><span>Schematic anatomy</span><details id=\"azc-options\" class=\"azc-options\"><summary class=\"cursor-interaction\"><i data-lucide=\"sliders-horizontal\" aria-hidden=\"true\"></i>View &amp; Details</summary><div class=\"azc-options-panel\">\n          <label>Camera<select id=\"azc-camera\" class=\"cursor-interaction\"><option value=\"\" disabled>Custom angle</option><option value=\"front\">Front</option><option value=\"oblique\">Oblique</option><option value=\"side\">Side</option><option value=\"back\">Back</option><option value=\"top\">Superior (from above)</option><option value=\"bottom\">Inferior (from below)</option></select></label>\n          <label id=\"azc-side-field\">Focus Side<select id=\"azc-side\" class=\"cursor-interaction\"><option value=\"right\">Right</option><option value=\"left\">Left</option></select></label>\n          <label class=\"azc-check\"><input id=\"azc-labels\" type=\"checkbox\">Show Anatomy Labels</label>\n          <label class=\"azc-check\"><input id=\"azc-ghost\" type=\"checkbox\">Show Neutral Reference</label>\n          <div class=\"azc-camera-zoom\" role=\"group\" aria-label=\"Camera zoom\"><button type=\"button\" id=\"azc-zoom-out\" class=\"azc-textbutton cursor-interaction\">Zoom Out</button><button type=\"button\" id=\"azc-zoom-in\" class=\"azc-textbutton cursor-interaction\">Zoom In</button></div>\n          <button type=\"button\" id=\"azc-camera-reset\" class=\"azc-textbutton cursor-interaction\">Reset Camera</button>\n          <details id=\"azc-source\"><summary class=\"cursor-interaction\">Model &amp; Sources<i data-lucide=\"chevron-down\" aria-hidden=\"true\"></i></summary><p id=\"azc-source-text\"></p><p id=\"azc-source-note\"></p><p id=\"azc-reading\"></p><p>" + modelCredits + "</p></details>\n        </div></details></div></div>\n      </div>\n      <div class=\"azc-bottom\" role=\"group\" aria-label=\"Movement playback\">\n        <div class=\"azc-slider-row\"><span id=\"azc-negative\">Top</span><input id=\"azc-range\" type=\"range\" min=\"0\" max=\"100\" value=\"12\" step=\"1\" aria-label=\"Movement position\"><span id=\"azc-positive\">Lower</span></div>\n        <div class=\"azc-bottom-actions\"><button type=\"button\" id=\"azc-play\" class=\"azc-play cursor-interaction\" aria-pressed=\"false\"><i data-lucide=\"play\" aria-hidden=\"true\"></i><span>Play</span></button><button type=\"button\" id=\"azc-reset\" class=\"azc-reset cursor-interaction\"><i data-lucide=\"rotate-ccw\" aria-hidden=\"true\"></i>Reset</button></div>\n        <div class=\"azc-loading-controls\"><div class=\"azc-mode\" role=\"group\" aria-label=\"Loading strategy\"><button type=\"button\" class=\"cursor-interaction\" data-azc-mode=\"local\" aria-pressed=\"true\">Front Leg Loading</button><button type=\"button\" class=\"cursor-interaction\" data-azc-mode=\"chain\" aria-pressed=\"false\">Rear Leg Loading</button></div><button id=\"azc-split-stance-option\" type=\"button\" class=\"azc-hike-option cursor-interaction\" aria-pressed=\"false\">More Front Leg Loading</button></div>\n        <p id=\"azc-explanation\" aria-live=\"polite\">Right foot forward, left foot behind. Follow the shift toward the front leg.</p>\n        <span id=\"azc-mode-hint\">Illustrative comparison</span>\n      </div>\n    </section>\n</div>";
 let muscleModulePromise = null;
 let muscleModuleAttempt = 0;
 function loadMuscleModule() {
@@ -270,7 +270,7 @@ window.LZAnatomyRuntime={modelCredits,mount(host,opts={}){
   function showMuscleCameraPreset() {
     const menu = q('#azc-camera');
     const preset = {press:'front',row:'back'}[state.movement];
-    if (state.movement === 'lunge' || state.movement === 'foot') menu.selectedIndex = -1;
+    if (state.movement === 'lunge' || state.movement === 'foot') menu.value = '';
     else menu.value = preset || defaultView();
   }
   function closeMuscleLens() {
@@ -344,19 +344,62 @@ window.LZAnatomyRuntime={modelCredits,mount(host,opts={}){
     key.className='azc-key-'+symbol;key.setAttribute('aria-hidden','true');item.append(key,title);balanceLegend.append(item);
   }
   q('.azc-stage-area').after(balanceLegend);
-  const sources=document.createElement('p'),sourceLink=document.createElement('a');
-  sourceLink.target='_blank';sourceLink.rel='noreferrer';sources.append(sourceLink);
-  const courseLinks=q('#azc-source-note').nextElementSibling;
-  const deadliftSources=document.createElement('p');
-  for(const [name,href] of [
-    ['Conventional deadlift kinematics','https://pubmed.ncbi.nlm.nih.gov/10912892/'],
-    ['IPF equipment specifications','https://www.powerlifting.sport/rules/codes/info/technical-rules']
-  ]){
-    const link=document.createElement('a');link.textContent=name;link.href=href;link.target='_blank';link.rel='noreferrer';
-    if(deadliftSources.childNodes.length)deadliftSources.append(' · ');
-    deadliftSources.append(link);
+  const pelvisReading = ['Pelvic movement during gait', 'https://pubmed.ncbi.nlm.nih.gov/28297184/'];
+  const scapulaReading = ['Functional anatomy of the scapula', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC3811730/'];
+  const readingByLesson = {
+    hike: [pelvisReading],
+    tilt: [pelvisReading],
+    hip: [['Muscular actions at the hip', 'https://pubmed.ncbi.nlm.nih.gov/20118525/'], pelvisReading],
+    ribs: [['Ribcage motion during breathing', 'https://doi.org/10.1002/ar.23503']],
+    ribshift: [scapulaReading],
+    scapula: [scapulaReading],
+    foot: [
+      ['Rearfoot and hip motion during walking', 'https://pubmed.ncbi.nlm.nih.gov/20621756/'],
+      ['Foot pronation and lower limb alignment during standing', 'https://www.rinspo.jp/journal/2020/files/30-1/39-46.pdf']
+    ],
+    chain: [pelvisReading, scapulaReading],
+    rdl: [['Conventional and Romanian deadlift mechanics', 'https://pubmed.ncbi.nlm.nih.gov/30662500/']],
+    squat: [
+      ['Femoral motion during knee flexion', 'https://pubmed.ncbi.nlm.nih.gov/15330038/'],
+      ['Patellar tracking during knee flexion', 'https://pubmed.ncbi.nlm.nih.gov/18327809/']
+    ],
+    press: [['Seated and standing shoulder presses', 'https://pubmed.ncbi.nlm.nih.gov/23096062/']],
+    row: [['Muscle activity during seated rows and pulldowns', 'https://pubmed.ncbi.nlm.nih.gov/15228624/']],
+    pullup: [['Scapular movement across pull-up grips', 'https://pubmed.ncbi.nlm.nih.gov/26383875/']],
+    dips: [['Bench, bar and ring dip mechanics', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9603242/']],
+    pushup: [['Scapular muscle activity in a knee push-up plus', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6221737/']],
+    bench: [['Leg drive and upper body muscle activity during bench press', 'https://www.hrpub.org/journals/article_info.php?aid=7784']],
+    lunge: [['Trunk position in the forward lunge', 'https://pubmed.ncbi.nlm.nih.gov/18591759/']],
+    bulgarian_split_squat: [['Force distribution in the rear foot elevated split squat', 'https://pubmed.ncbi.nlm.nih.gov/32796420/']],
+    deadlift_types: [
+      ['Standing shoulder, hip and knuckle heights', 'https://stacks.cdc.gov/view/cdc/218478/cdc_218478_DS1.pdf#page=33'],
+      ['Conventional deadlift kinematics', 'https://pubmed.ncbi.nlm.nih.gov/10912892/'],
+      ['IPF equipment specifications', 'https://www.powerlifting.sport/rules/codes/info/technical-rules']
+    ],
+    squat_types: [['Segment ratios and trunk lean in the back squat', 'https://pubmed.ncbi.nlm.nih.gov/28301442/']],
+    squatcom: [
+      ['Safety squat bar mechanics', 'https://pubmed.ncbi.nlm.nih.gov/30363042/'],
+      ['Heel lift insoles during barbell squats', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC9312299/']
+    ]
+  };
+  function updateReading(movement) {
+    const links = lessons[movement] ? [lessons[movement].link] : readingByLesson[movement] || [];
+    const reading = q('#azc-reading');
+    reading.replaceChildren();
+    reading.hidden = !links.length;
+    if (!links.length) return;
+    const heading = document.createElement('strong');
+    heading.textContent = 'Related reading';
+    reading.append(heading);
+    for (const [name, url] of links) {
+      const link = document.createElement('a');
+      link.href = url;
+      link.textContent = name;
+      link.target = '_blank';
+      link.rel = 'noreferrer';
+      reading.append(document.createElement('br'), link);
+    }
   }
-  q('#azc-source-note').after(sources,deadliftSources);sources.hidden=deadliftSources.hidden=true;
   function buildSelector(movement,label,builds,key){
     const group=document.createElement('div');
     group.className='azc-body-types';group.hidden=true;
@@ -461,7 +504,7 @@ window.LZAnatomyRuntime={modelCredits,mount(host,opts={}){
     muscleResizePending=true;
     queueMicrotask(()=>{muscleResizePending=false;syncComparisonMuscleFrame();});
   }
-  function clearMuscleCameraPreset(){q('#azc-camera').selectedIndex=-1;}
+  function showCustomCameraAngle(){q('#azc-camera').value='';}
   function syncViewers(){
     if(comparison()){
       if(!comparisonActive){
@@ -473,9 +516,9 @@ window.LZAnatomyRuntime={modelCredits,mount(host,opts={}){
           try{
             const model=window.createAnatomyViewer(container,comparisonState(id),{
               sharedMuscleCamera:true,
-              onMuscleOrbit:clearMuscleCameraPreset,
               onMuscleResize:scheduleComparisonMuscleFrame,
               onOrbit(yaw,pitch){
+                showCustomCameraAngle();
                 comparisonOrbit={yaw,pitch};
                 for(const other of comparisonViewers)if(other.id!==id)other.viewer.setOrbit(yaw,pitch);
               },
@@ -498,7 +541,7 @@ window.LZAnatomyRuntime={modelCredits,mount(host,opts={}){
       }
     }else{
       if(comparisonActive){comparisonActive=false;disposeComparison();}
-      if(!viewer){viewer=window.createAnatomyViewer(q('#azc-stage'),{...state,view:q('#azc-camera').value,ascending:direction<0},{onMuscleOrbit:clearMuscleCameraPreset});}
+      if(!viewer){viewer=window.createAnatomyViewer(q('#azc-stage'),{...state,view:q('#azc-camera').value,ascending:direction<0},{onOrbit:showCustomCameraAngle});}
       else viewer.update({...state,ascending:direction<0});
     }
   }
@@ -554,11 +597,6 @@ window.LZAnatomyRuntime={modelCredits,mount(host,opts={}){
     q('.azc-mode').hidden=wholeChainOnly()||baby;
     q('.azc-loading-controls').hidden=wholeChainOnly()||baby;
 
-    const deadlift=state.movement==='deadlift_types',squatTypes=state.movement==='squat_types';
-    sources.hidden=!special&&!deadlift&&!squatTypes;deadliftSources.hidden=!deadlift;courseLinks.hidden=Boolean(special||deadlift||squatTypes);
-    if(deadlift){sourceLink.textContent='Standing shoulder, hip and knuckle heights';sourceLink.href='https://stacks.cdc.gov/view/cdc/218478/cdc_218478_DS1.pdf';}
-    if(squatTypes){sourceLink.textContent='Ankle mobility, segment ratios and trunk lean in the back squat';sourceLink.href='https://pubmed.ncbi.nlm.nih.gov/28301442/';}
-    if(special){sourceLink.textContent=special.link[0];sourceLink.href=special.link[1];}
     const activeBuild=selectors.find(s=>s.movement===state.movement);
     root.classList.toggle('azc-build-active',Boolean(activeBuild));
     for(const selector of selectors){
@@ -571,7 +609,7 @@ window.LZAnatomyRuntime={modelCredits,mount(host,opts={}){
     splitOption.textContent=state.scenario==='a'?'More Front Leg Loading':'Offload Front Leg';
     splitOption.setAttribute('aria-pressed',String(lunge&&state.splitStanceOption));
     q('#azc-ghost').parentNode.hidden=Boolean(ex||special);q('#azc-labels').parentNode.hidden=comparison()||Boolean(special);
-    q('#azc-stage').hidden=comparison();q('#azc-com-grid').hidden=!comparison();q('#azc-com-legend').hidden=!comparison();q('#azc-com-source-links').hidden=!comparison();q('.azc-stage-area').classList.toggle('is-com',comparison());
+    q('#azc-stage').hidden=comparison();q('#azc-com-grid').hidden=!comparison();q('#azc-com-legend').hidden=!comparison();q('.azc-stage-area').classList.toggle('is-com',comparison());
     const label=special?d.title:state.movement==='ribs'?d.title:ex?ex.title:neutral?'Neutral Position':state.amount>0?d.positive:d.negative;
     text('#azc-title',label);
     const lower=!ex&&['hike','hip','foot'].includes(state.movement);
@@ -629,6 +667,7 @@ window.LZAnatomyRuntime={modelCredits,mount(host,opts={}){
     q('#azc-ghost').checked = state.ghost;
     q('#azc-options').open = q('#azc-source').open = false;
     q('#azc-camera').value = defaultView();
+    updateReading(value);
     if (comparison() && q('.azc-com-error')) comparisonActive = false;
     render();
     resetCamera();

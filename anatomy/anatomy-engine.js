@@ -1148,7 +1148,6 @@
     }
     function reportOrbit(){
       controls.onOrbit?.(yaw,pitch);
-      if(muscleLens)controls.onMuscleOrbit?.();
     }
     function selectionChanged(){
       explicitMuscleFrame=false;

@@ -42,3 +42,11 @@
 
 
 .lz-wb .wb-paper{width:100%;min-width:640px}.lz-wb .wb-scroll{max-height:none;overflow-y:visible}.lz-wb .wb-toolbar .wb-format-menu summary{font-size:12px}.lz-wb .share-add select,.lz-wb .share-person select{border:1px solid var(--wb-line);border-radius:7px;padding:7px;background:#fff;color:var(--wb-ink);font:inherit;font-size:12px}.lz-wb dialog{overflow:auto}.lz-wb .wb-title:disabled{opacity:1;color:var(--wb-ink);cursor:default}.lz-wb .wb-tool-options{margin-left:auto}.lz-wb .wb-home-board{align-items:center}.lz-wb .wb-readonly{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+
+/* Keep the menu beside the board's right edge when its toolbar wraps. */
+.lz-wb .wb-more{margin-left:auto}
+@media(max-width:700px){
+ .lz-wb .wb-toolbar{position:relative}
+ .lz-wb .wb-format-menu{position:static}
+ .lz-wb .wb-format-menu .wb-dropdown{left:8px;right:auto;max-width:calc(100% - 16px)}
+}

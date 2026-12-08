@@ -299,6 +299,18 @@ class AthleteSpreadsheet extends HTMLElement {
     node.title=i===null?'Move alternative to another exercise':'Move week '+(i+1);
     node.setAttribute('aria-label',node.title);return node;
   }
+  // A week heading is complete only at the colon. Prefixes such as "We" are ordinary notes.
+  function weekTextReader(field){
+    let afterColon=false;
+    return event=>{
+      if(event.isComposing)return false;
+      if(afterColon&&field.value.startsWith(' '))field.value=field.value.trimStart();
+      const heading=/^week[ \t]+\d+[ \t]*:[ \t]*/i.exec(field.value);
+      afterColon=!!heading&&heading[0]===field.value;
+      if(heading)field.value=field.value.slice(heading[0].length);
+      return !!heading;
+    };
+  }
   function drawWeeks(e,key,td){
     const cell=el('div','wp-track');cell.dataset.trackEx=e.id;cell.dataset.trackKey=key;td.append(cell);
     const draft=e.hasDraft(key);
@@ -326,21 +338,9 @@ class AthleteSpreadsheet extends HTMLElement {
         const resultBox=el('div','wp-box wp-result-entry'),result=el('textarea');
         result.rows=1;result.dataset.resultWeek=i;result.dataset.resultEx=e.id;result.value=track.rows[i].actual;
         resultBox.dataset.copy=result.value;labelWeekField(result,e,key,i);
-        let completed=false;
+        const readResult=weekTextReader(result);
         result.oninput=event=>{
-          if(!event.isComposing){
-            // The shared Week chip labels both entries. Accept a typed prefix in either field.
-            const heading=/^week +\d+ *: */i;
-            if(heading.test(result.value))result.value=result.value.replace(heading,'');
-            else if(!completed&&result.value.toLowerCase()==='we'){
-              result.value='';completed=true;
-            }else if(completed&&/^ek *\d{0,2} *: */i.test(result.value)){
-              result.value=result.value.replace(/^ek *\d{0,2} *: */i,'');completed=false;
-            }else if(completed&&result.value&&!/^e(?:k(?: *\d{0,2})? *)?$/i.test(result.value)){
-              if(/^[a-z]/i.test(result.value))result.value='we'+result.value;
-              completed=false;
-            }
-          }
+          readResult(event);
           resultBox.dataset.copy=result.value;
           e.track('weeks',true).rows[i].actual=result.value;
           api.schedule();
@@ -360,32 +360,14 @@ class AthleteSpreadsheet extends HTMLElement {
         resultBox.append(result);row.append(resultBox);
       }else row.append(chip,box);
       cell.append(row);
-      let expanded=false,startedEmpty=!area.value;
-      function input(){
-        if(!area.value)startedEmpty=true;
-        if(expanded){
-          // Accept typing out the rest of the week label after its automatic completion.
-          if(/^ek\s*\d{0,2}\s*:\s?/i.test(area.value)){area.value=area.value.replace(/^ek\s*\d{0,2}\s*:\s?/i,'');expanded=false;}
-          else if(area.value&&!/^e(?:k(?:\s*\d{0,2})?\s*)?$/i.test(area.value)){
-            if(/^[a-z]/i.test(area.value))area.value='we'+area.value;
-            expanded=false;
-          }
-        }
-        if(/^week\s+\d+\s*:\s?/i.test(area.value)){area.value=area.value.replace(/^week\s+\d+\s*:\s?/i,'');labelRemoved=false;chip.hidden=false;num.value=String(i+1);}
-        if((startedEmpty||chip.hidden)&&area.value.toLowerCase()==='we'){
-          expanded=true;labelRemoved=false;chip.hidden=false;num.value=String(i+1);area.value='';
-        }else if(!chip.hidden||!/^w(?:e(?:e(?:k)?)?)?$/i.test(area.value)){
-          if(chip.hidden&&!labelRemoved&&area.value.trim()){chip.hidden=false;num.value=String(i+1);}
-        }else if(/^we(?:e|k)?$/i.test(area.value)){
-          expanded=area.value.toLowerCase()==='we';
-          labelRemoved=false;chip.hidden=false;num.value=String(i+1);area.value='';
-        }else{
-          if(e.track(key))weekChange(e,key,t=>{t.rows[i].planned=area.value;},false);
-          else e[key]=area.value;
-          box.dataset.copy=area.value;return;
+      const readPlan=weekTextReader(area);
+      function input(event){
+        const heading=readPlan(event);
+        if(heading)labelRemoved=false;
+        if(heading||!labelRemoved&&area.value.trim()){
+          chip.hidden=false;num.value=String(i+1);
         }
         weekChange(e,key,t=>{t.rows[i].planned=area.value;if(!labelRemoved)delete t.rows[i].sheetHideWeek;},false);
-        if(area.value&&area.value.toLowerCase()!=='w')startedEmpty=false;
         box.dataset.copy=area.value||area.placeholder;
       }
       area.oninput=input;

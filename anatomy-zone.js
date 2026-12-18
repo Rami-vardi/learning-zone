@@ -1,7 +1,7 @@
 /* Learning Zone Anatomy, lazy local asset entry. */
 (function(){
   'use strict';
-  const VERSION='20261218-seated-row';
+  const VERSION='20261218-workspace';
   if(window.LZAnatomy?.version===VERSION)return;
   const source=document.currentScript?.src||new URL('anatomy-zone.js',document.baseURI).href;
   const base=new URL('./anatomy/',source);
@@ -42,6 +42,7 @@
     const actor=window.LZCloud?.currentMember?.()?.id||null;
     let inner=null,destroyed=false;
     const handle={
+      route:()=>inner?.route?.()||{},
       flush:async()=>{},
       destroy(){
         if(destroyed)return;destroyed=true;

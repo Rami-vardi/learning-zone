@@ -484,7 +484,10 @@ body{margin:0;background:#f3f6fa;font-family:Arial,sans-serif;color-scheme:light
 .lzl-folder-symbol{display:inline-flex;flex-shrink:0;color:var(--lz-blue,#245bba)}
 .lzl-upload-category{display:grid;gap:6px;margin:0 0 16px;font-size:13px;color:var(--lz-sub,#63748a)}
 .lzl-upload-category select,.lzl-dialog select{display:block;width:100%;padding:10px;border:1px solid var(--lz-line,#dce5f0);border-radius:8px;background:var(--lz-paper,#fff);color:var(--lz-ink,#182b45);font:inherit}
-</style><link rel="stylesheet" href="whiteboard-v2.css?v=60a3e2fc0176"><link rel="stylesheet" href="appearance-settings.css?v=20261123-desktop-audit"><link rel="stylesheet" href="exercise-pathways.css?v=5549b28e"><meta name="learning-zone-build" content="20261218-seated-row"><link rel="stylesheet" href="learning-zone-design.css?v=e36a1f43"><link rel="stylesheet" href="learning-zone-controls.css?v=20261127-builder-fit2"></head><body><div class="app-shell"><a class="app-skip-link" href="#workspace-content">Skip to workspace</a><aside class="app-sidebar"><div class="app-brand"><span class="app-brand-mark"><i data-lucide="book-open" aria-hidden="true"></i></span><div><b>Learning Zone</b><small>RAMI VARDI</small></div></div><div id="workspace-navigation" hidden><div class="nav-caption">Your Workspace</div><nav class="app-nav" aria-label="Main navigation"><button data-nav="programs" aria-current="page"><i data-lucide="notebook-pen" aria-hidden="true"></i>Program Builder</button><button data-nav="exercises"><i data-lucide="dumbbell" aria-hidden="true"></i>Exercise Zone</button><button data-nav="anatomy"><i data-lucide="bone" aria-hidden="true"></i>Anatomy Zone</button><button data-nav="cases"><i data-lucide="users" aria-hidden="true"></i>Case Studies</button><button data-nav="library"><i data-lucide="library" aria-hidden="true"></i>Library Zone</button><button data-nav="whiteboard"><i data-lucide="notebook-pen" aria-hidden="true"></i>Whiteboard Zone</button><button data-nav="students"><i data-lucide="user-round-cog" aria-hidden="true"></i>Student Dashboard</button></nav></div><div class="app-sidebar-footer"><strong id="account-name">Not signed in</strong><span id="account-role">Username access</span><br><button id="help-button">Help & Online Storage</button><br><button id="shell-signout" hidden>Sign Out</button><br><button id="complete-backup" hidden>Export Accounts & Programs</button></div></aside><div class="app-main"><header class="app-topbar"><span class="app-breadcrumb" id="breadcrumb">Sign In</span></header><main class="app-zone" id="workspace-content" tabindex="-1"><div id="zone-heading" class="app-heading" hidden><div class="eyebrow">Your Programming Workspace</div><h1>Program Builder</h1><p>Create practice athletes, define their goals, and build training programs.</p></div><div id="student-learning-board">
+.app-shell .lz-student-label{font-size:13px;font-weight:650;line-height:1.4;color:var(--lz-blue,#2555b0);overflow-wrap:anywhere;min-width:0}
+.app-shell .lze-add-program .lz-student-label{display:block;margin-bottom:6px}
+.app-shell .app-topbar:has(#lz-student-context:not([hidden])){flex-wrap:wrap;row-gap:4px}
+</style><link rel="stylesheet" href="whiteboard-v2.css?v=60a3e2fc0176"><link rel="stylesheet" href="appearance-settings.css?v=20261123-desktop-audit"><link rel="stylesheet" href="exercise-pathways.css?v=5549b28e"><meta name="learning-zone-build" content="20261218-workspace"><link rel="stylesheet" href="learning-zone-design.css?v=e36a1f43"><link rel="stylesheet" href="learning-zone-controls.css?v=20261127-builder-fit2"></head><body><div class="app-shell"><a class="app-skip-link" href="#workspace-content">Skip to workspace</a><aside class="app-sidebar"><div class="app-brand"><span class="app-brand-mark"><i data-lucide="book-open" aria-hidden="true"></i></span><div><b>Learning Zone</b><small>RAMI VARDI</small></div></div><div id="workspace-navigation" hidden><div class="nav-caption">Your Workspace</div><nav class="app-nav" aria-label="Main navigation"><button data-nav="programs" aria-current="page"><i data-lucide="notebook-pen" aria-hidden="true"></i>Program Builder</button><button data-nav="exercises"><i data-lucide="dumbbell" aria-hidden="true"></i>Exercise Zone</button><button data-nav="anatomy"><i data-lucide="bone" aria-hidden="true"></i>Anatomy Zone</button><button data-nav="cases"><i data-lucide="users" aria-hidden="true"></i>Case Studies</button><button data-nav="library"><i data-lucide="library" aria-hidden="true"></i>Library Zone</button><button data-nav="whiteboard"><i data-lucide="notebook-pen" aria-hidden="true"></i>Whiteboard Zone</button><button data-nav="students"><i data-lucide="user-round-cog" aria-hidden="true"></i>Student Dashboard</button></nav></div><div class="app-sidebar-footer"><strong id="account-name">Not signed in</strong><span id="account-role">Username access</span><br><button id="help-button">Help & Online Storage</button><br><button id="shell-signout" hidden>Sign Out</button><br><button id="complete-backup" hidden>Export Accounts & Programs</button></div></aside><div class="app-main"><header class="app-topbar"><span class="app-breadcrumb" id="breadcrumb">Sign In</span><span id="lz-student-context" class="lz-student-label" role="status" hidden></span></header><main class="app-zone" id="workspace-content" tabindex="-1"><div id="zone-heading" class="app-heading" hidden><div class="eyebrow">Your Programming Workspace</div><h1>Program Builder</h1><p>Create practice athletes, define their goals, and build training programs.</p></div><div id="student-learning-board">
 
 
 
@@ -1502,7 +1505,20 @@ let tab='catalog',cat='all',group='all',family='all',kind='exercise',q='',page=0
 const pathOrders={};let stageDrag=null,returnFocus=null;
 const user=opts.username||window.LZCloud?.currentMember()?.id;
 let content,unsubscribe=()=>{},personalModal=null,destroyed=false;let saved={favorites:[],recent:[],personal:[],edits:{}};const lifecycle=new AbortController(),abortMount=()=>lifecycle.abort();if(opts.signal?.aborted)lifecycle.abort();else opts.signal?.addEventListener('abort',abortMount,{once:true});const stopped=()=>destroyed||lifecycle.signal.aborted,releaseSignal=()=>opts.signal?.removeEventListener('abort',abortMount),emptyHandle=()=>({flush:async()=>{},destroy:async()=>{}});if(stopped()){releaseSignal();return emptyHandle();}
-try{host.innerHTML='<p role="status">Loading your online exercise workspace…</p>';content=await window.LZCloudContent.open(user,'exercise',saved);if(stopped()){releaseSignal();await content.close({discard:true});return emptyHandle();}const loaded=content.value;if(!loaded||!Array.isArray(loaded.favorites)||!Array.isArray(loaded.recent)||!Array.isArray(loaded.personal)||!loaded.edits||typeof loaded.edits!=='object')throw Error('The online exercise workspace needs review.');saved=loaded;}catch(error){if(stopped()){releaseSignal();return emptyHandle();}content=null;}
+let reconnecting=false;
+async function connectExercises(){
+ let store;
+ try{
+  store=await window.LZCloudContent.open(user,'exercise',saved);
+  const loaded=store.value;
+  if(!loaded||!Array.isArray(loaded.favorites)||!Array.isArray(loaded.recent)||!Array.isArray(loaded.personal)||!loaded.edits||typeof loaded.edits!=='object')throw Error('The online exercise workspace needs review.');
+  if(!stopped()){content=store;saved=loaded;return;}
+ }catch{ /* Continue browsing the built-in catalog until the next retry. */ }
+ await store?.close({discard:true});
+}
+host.innerHTML='<p role="status">Loading your online exercise workspace…</p>';
+await connectExercises();
+if(stopped()){releaseSignal();return emptyHandle();}
  const actor=window.LZCloud?.currentMember()?.id||user;
  const draftPrefix='lz-guide-draft:'+actor+':'+user+':';
  const drafts=new Map(),submitted=new Map(),memoryOnlyDrafts=new Set();let unsyncedEdit=false,addedTo=null;
@@ -1793,7 +1809,8 @@ function drawGuide(e){
  }
  if(isExercise){
   const label=addedTo?'Added to '+esc(addedTo)+' · Return to workout':window.LZStudent?.context()?.editing?'Add To Current Practice Workout':'Choose athlete and workout';
-  sections.push('<div class="lze-add-program">'+button(label,'data-add-program="'+esc(e.id)+'"')+'</div>');
+  const destination=opts.programStudent?'<span class="lz-student-label">Student program · <bdi>'+esc(opts.programStudent)+'</bdi></span>':'';
+  sections.push('<div class="lze-add-program">'+destination+button(label,'data-add-program="'+esc(e.id)+'"')+'</div>');
  }
  if(tab!=='pathways'){
   const editLabel=isExercise?'Edit Explanation And Demonstration':'Edit Source Summary And Video';
@@ -1810,7 +1827,21 @@ function drawGuide(e){
 host.onclick=async ev=>{
  const b=ev.target.closest('button');
  if(!b||b.disabled)return;
- if(b.hasAttribute('data-retry-content')){await window.LZShell?.navigate('exercises');return;}
+ if(b.hasAttribute('data-retry-content')){
+  if(reconnecting||content||stopped())return;
+  reconnecting=true;b.disabled=true;b.textContent='Reconnecting…';
+  try{
+   await connectExercises();
+   if(stopped())return;
+   if(content){
+    draw();subscribeContent();opts.onRoute?.(exerciseRoute(),'replace');focusExerciseRoute();
+   }else{
+    paintCloudStatus();
+    host.querySelector('[data-retry-content]')?.focus({preventScroll:true});
+   }
+  }finally{reconnecting=false;}
+  return;
+ }
  if(b.hasAttribute('data-retry-cloud-save')){content.retry().catch(()=>{});return;}
  if(b.hasAttribute('data-export-cloud-draft')){window.LZCloudContent.download(content);return;}
  if(b.dataset.open){
@@ -1958,7 +1989,9 @@ if(opts.route){
  favoritesOnly=!!r.favoritesOnly;recentOnly=!!r.recentOnly;
  detail=get(r.detail)?r.detail:null;
 }
-draw();if(content)unsubscribe=content.subscribe(state=>{
+function subscribeContent(){
+ if(!content)return;
+ unsubscribe=content.subscribe(state=>{
    if(state.state==='saved'){
      saved=content.value;unsyncedEdit=false;
      for(const [id,draft] of submitted){
@@ -1968,7 +2001,10 @@ draw();if(content)unsubscribe=content.subscribe(state=>{
      submitted.clear();
    }
    paintCloudStatus();
- });return {route:exerciseRoute,focusRoute:focusExerciseRoute,refresh:draw,flush:flushExercise,async destroy(options={}){if(destroyed)return;destroyed=true;lifecycle.abort();releaseSignal();unsubscribe();personalModal?.close();personalModal=null;host.onclick=host.oninput=host.onchange=host.onsubmit=host.onpointerdown=host.onpointermove=host.onpointerup=host.onpointercancel=host.onlostpointercapture=host.onkeydown=null;resetPathOrders();try{await content?.close({discard:true});}finally{host.innerHTML='';}}};
+ });
+}
+draw();subscribeContent();
+return {route:exerciseRoute,focusRoute:focusExerciseRoute,refresh:draw,flush:flushExercise,async destroy(options={}){if(destroyed)return;destroyed=true;lifecycle.abort();releaseSignal();unsubscribe();personalModal?.close();personalModal=null;host.onclick=host.oninput=host.onchange=host.onsubmit=host.onpointerdown=host.onpointermove=host.onpointerup=host.onpointercancel=host.onlostpointercapture=host.onkeydown=null;resetPathOrders();try{await content?.close({discard:true});}finally{host.innerHTML='';}}};
 }
 window.LZExercises={mount,categories,baseRecords:()=>base,refreshBase,findExercise,search,classify,memberships,mobilityRegions,mobilityRegionsFor,paths:pathData};
 })();
@@ -2043,9 +2079,12 @@ window.LZCases={async mount(host,opts={}){
   if(picture)return '<img class="case-portrait" src="'+esc(picture)+'" alt="'+esc(a.name)+'">';
   return index<builtin.length?original.portrait(a,large,index):'<span class="case-portrait lzc-initials" aria-hidden="true">'+esc(a.name.trim().slice(0,1).toUpperCase())+'</span>';
  }
- function draw(){if(editor)return drawEditor();const cases=data();if(selected===null){root.innerHTML='<header class="lzc-head"><div><div class="lzc-eyebrow">Coaching Practice</div><h1>Case Studies</h1><p>Choose a fictional athlete, then build their goals, workouts, and exercise progressions.</p></div><div class="lzc-actions">'+(canEdit()?'<button class="lzc-add" data-add-case>Add Case Study</button>':'')+'<span class="lzc-count">'+cases.length+' Case studies</span></div></header><p data-case-status role="status" aria-live="polite"></p><div class="lzc-grid">'+cases.map((a,i)=>'<button class="lzc-card" data-open-case="'+i+'">'+portrait(a,i)+'<span><strong>'+esc(a.name)+'</strong><small>'+esc([a.job,a.freq].filter(Boolean).join(' · '))+'</small><p>'+esc(a.goals)+'</p><em>'+(saved.completed[recordKey(i)]?'Completed':saved.review[recordKey(i)]?'Review Later':'Open Case')+'</em></span></button>').join('')+'</div>';paintSaveStatus();return;}
+ function caseStatus(id){
+  return [saved.completed[id]&&'Completed',saved.review[id]&&'Review Later'].filter(Boolean).join(' · ')||'Open Case';
+ }
+ function draw(){if(editor)return drawEditor();const cases=data();if(selected===null){root.innerHTML='<header class="lzc-head"><div><div class="lzc-eyebrow">Coaching Practice</div><h1>Case Studies</h1><p>Choose a fictional athlete, then build their goals, workouts, and exercise progressions.</p></div><div class="lzc-actions">'+(canEdit()?'<button class="lzc-add" data-add-case>Add Case Study</button>':'')+'<span class="lzc-count">'+cases.length+' Case studies</span></div></header><p data-case-status role="status" aria-live="polite"></p><div class="lzc-grid">'+cases.map((a,i)=>'<button class="lzc-card" data-open-case="'+i+'">'+portrait(a,i)+'<span><strong>'+esc(a.name)+'</strong><small>'+esc([a.job,a.freq].filter(Boolean).join(' · '))+'</small><p>'+esc(a.goals)+'</p><em>'+(caseStatus(recordKey(i)))+'</em></span></button>').join('')+'</div>';paintSaveStatus();return;}
  const i=selected,a=cases[i];if(!a){selected=null;return draw();}const id=recordKey(i);
- root.innerHTML='<nav class="lzc-toolbar"><button data-all-cases>All Case Studies</button><span>Case '+(i+1)+' of '+cases.length+'</span>'+(canEdit()?'<button class="lzc-primary" data-edit-case>Edit Case Study</button>':'')+'<span data-case-status role="status" aria-live="polite"></span></nav><section class="lzc-profile">'+portrait(a,i,true)+'<div><div class="lzc-eyebrow">Athlete Profile</div><h1>'+esc(a.name)+'</h1><p class="lzc-meta">'+esc([a.age?a.age+' years old':'',a.job,a.freq].filter(Boolean).join(' · '))+'</p><p>'+esc(a.intro)+'</p></div></section><section class="lzc-panel"><h2>Current Performance And Goals</h2><p>'+esc(a.goals)+'</p><div class="lzc-table-wrap"><table><thead><tr><th>Movement</th><th>Current Performance</th><th>Goal</th></tr></thead><tbody>'+a.mov.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(a.instructions?'<p class="lzc-instructions">'+esc(a.instructions)+'</p>':'')+'<button class="lzc-primary" data-build-case>Build This Athlete’s Program</button></section><div class="lzc-actions"><button data-complete-case>'+(saved.completed[id]?'Completed, Undo':'Mark Case Complete')+'</button><button data-review-case>'+(saved.review[id]?'Marked for Review':'Review Later')+'</button></div><footer class="lzc-toolbar"><button data-prev-case '+(i===0?'disabled':'')+'>Previous Athlete</button><button data-next-case '+(i===cases.length-1?'disabled':'')+'>Next Athlete</button></footer>';paintSaveStatus();
+ root.innerHTML='<nav class="lzc-toolbar"><button data-all-cases>All Case Studies</button><span>Case '+(i+1)+' of '+cases.length+'</span>'+(canEdit()?'<button class="lzc-primary" data-edit-case>Edit Case Study</button>':'')+'<span data-case-status role="status" aria-live="polite"></span></nav><section class="lzc-profile">'+portrait(a,i,true)+'<div><div class="lzc-eyebrow">Athlete Profile</div><h1>'+esc(a.name)+'</h1><p class="lzc-meta">'+esc([a.age?a.age+' years old':'',a.job,a.freq].filter(Boolean).join(' · '))+'</p><p>'+esc(a.intro)+'</p></div></section><section class="lzc-panel"><h2>Current Performance And Goals</h2><p>'+esc(a.goals)+'</p><div class="lzc-table-wrap"><table><thead><tr><th>Movement</th><th>Current Performance</th><th>Goal</th></tr></thead><tbody>'+a.mov.map(r=>'<tr>'+r.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'+(a.instructions?'<p class="lzc-instructions">'+esc(a.instructions)+'</p>':'')+'<button class="lzc-primary" data-build-case>Build This Athlete’s Program</button></section><div class="lzc-actions"><button data-complete-case aria-pressed="'+!!saved.completed[id]+'">'+(saved.completed[id]?'Completed, Undo':'Mark Case Complete')+'</button><button data-review-case aria-pressed="'+!!saved.review[id]+'">'+(saved.review[id]?'Marked for Review':'Review Later')+'</button></div><footer class="lzc-toolbar"><button data-prev-case '+(i===0?'disabled':'')+'>Previous Athlete</button><button data-next-case '+(i===cases.length-1?'disabled':'')+'>Next Athlete</button></footer>';paintSaveStatus();
  }
  function startEditor(a){
   if(!canEdit())return;
@@ -2836,7 +2875,7 @@ function rawRender(keepGoals){
      return;
    }
  }
- screen.innerHTML=`<main class="athlete-program"><header class="athlete-bar"><div class="athlete-identity"><span class="athlete-mark" aria-hidden="true">${icon('dumbbell')}</span><strong>${esc(current.name)}</strong><span>Training Program</span></div><button data-goals-toggle aria-expanded="${goalsOpen}" aria-controls="athlete-goal-panel">${icon('target')}Goals <b>${current.goals.length}</b><span aria-hidden="true">${goalsOpen?'▴':'▾'}</span></button><div class="athlete-whiteboard actions"></div></header><div id="athlete-goal-panel" ${goalsOpen?'':'hidden'}>${goalTable()}</div>${trainingSection()}</main>`;
+ screen.innerHTML=`<main class="athlete-program"><header class="athlete-bar"><div class="athlete-identity"><span class="athlete-mark" aria-hidden="true">${icon('dumbbell')}</span><strong>${esc(current.name)}</strong>${programLabel()||'<span>Training Program</span>'}</div><button data-goals-toggle aria-expanded="${goalsOpen}" aria-controls="athlete-goal-panel">${icon('target')}Goals <b>${current.goals.length}</b><span aria-hidden="true">${goalsOpen?'▴':'▾'}</span></button><div class="athlete-whiteboard actions"></div></header><div id="athlete-goal-panel" ${goalsOpen?'':'hidden'}>${goalTable()}</div>${trainingSection()}</main>`;
 }
 screen.addEventListener('click',event=>{
  if(event.target.closest('[data-default-sheet]')){
@@ -3682,6 +3721,13 @@ root.addEventListener('click',event=>{
 
 let progressionExercise=null,progressionDraft=null;
 const progressionDialog=document.createElement('dialog');progressionDialog.className='progression-dialog';root.append(progressionDialog);
+function selectedStudent(){
+ return member?.role==='teacher'&&workspaceActive&&owner&&owner!==member.id?workspaceName:'';
+}
+function programLabel(){
+ const name=selectedStudent();
+ return name?'<span class="lz-student-label">Student · <bdi>'+esc(name)+'</bdi></span>':'';
+}
 function chooseExerciseTarget(exerciseName,activeAthlete,signal){
  return new Promise(resolve=>{
    if(signal?.aborted){resolve(null);return;}
@@ -3693,7 +3739,7 @@ function chooseExerciseTarget(exerciseName,activeAthlete,signal){
    const athleteFields=creating?
      '<label>Athlete Name<input name="athleteName" required placeholder="Enter name"></label><label>Workouts Per Week<input name="workouts" type="number" min="1" max="7" required value="2"></label>':
      activeAthlete?'':'<label>Athlete<select name="athlete">'+available.map(a=>'<option value="'+a.id+'">'+esc(a.name)+'</option>').join('')+'</select></label>';
-   picker.innerHTML='<form><h2 id="exercise-target-title">'+title+'</h2><p>'+esc(exerciseName)+'</p>'+athleteFields+
+   picker.innerHTML='<form><h2 id="exercise-target-title">'+title+'</h2>'+programLabel()+'<p>'+esc(exerciseName)+'</p>'+athleteFields+
      '<label>Workout<select name="workout" required></select></label><div class="actions"><button type="button">Cancel</button>'+
      '<button type="submit" class="primary">'+(creating?'Create Athlete And Add Exercise':'Add Exercise')+'</button></div></form>';
    document.body.append(picker);
@@ -4086,7 +4132,7 @@ async function restoreHistoryOwner(id){
  }
  return loadOwner(id,name);
 }
-window.LZStudent={get bootTask(){return bootTask;},restoreHistoryOwner,programRoute(){return {athlete:current?.id||null};},context(){return {username:member?.username||'',admin:member?.role==='teacher',workspace:workspaceName,owner,editing:!!current,onProgramBoard:!!current&&!sheetTarget&&view==='workouts',member:member?clone(member):null};},async saveAndReturn(){return confirmSaveAndReturn();},async programs({openBoard=false,route}={}){if(!member)return login();if(!workspaceActive)await loadOwner(member.id,member.username);
+window.LZStudent={get bootTask(){return bootTask;},restoreHistoryOwner,programRoute(){return {athlete:current?.id||null};},context(){return {username:member?.username||'',admin:member?.role==='teacher',workspace:workspaceName,studentName:selectedStudent(),owner,editing:!!current,onProgramBoard:!!current&&!sheetTarget&&view==='workouts',member:member?clone(member):null};},async saveAndReturn(){return confirmSaveAndReturn();},async programs({openBoard=false,route}={}){if(!member)return login();if(!workspaceActive)await loadOwner(member.id,member.username);
  if(route){const target=athletes.find(a=>a.id===route.athlete&&!a.archived)||null;if(target!==current){current=target;resetComparison();}}
  if(current){if(openBoard)selectProgramLayout('sheet');render();}else roster();account();},async students(){if(member?.role==='teacher')await teacherHome();},async leave(){await leaveWorkspace();},createFromCase:openCaseProgram,async addExercise(data){if(!current){
  if(!workspaceActive)await loadOwner(member.id,member.username,false,true);
@@ -4102,8 +4148,8 @@ bootstrap();
 </script>
 <script src="whiteboard-v2-store.js?v=ui-title-case-1"></script>
 <script src="whiteboard-shared-store.js?v=ui-title-case-1"></script>
-<script src="whiteboard-v2.js?v=075e7ab72fa0"></script>
-<script src="anatomy-zone.js?v=617276324258"></script>
+<script src="whiteboard-v2.js?v=2f97c0444aa6"></script>
+<script src="anatomy-zone.js?v=3e74a83dba4b"></script>
 <script>
 (()=>{'use strict';
 let active='programs',libraryInstance=null,navigation=Promise.resolve(),contentEpoch=0,loadAbort=null;const board=document.querySelector('#student-learning-board'),extra=document.querySelector('#extra-zone'),heading=document.querySelector('#zone-heading');
@@ -4115,6 +4161,10 @@ function refreshAccount(){
  const teacher=Boolean(context?.admin);
  document.documentElement.dataset.lzSignedIn=String(signedIn);
  document.querySelector('#workspace-navigation').hidden=!signedIn;
+ const studentLabel=document.querySelector('#lz-student-context');
+ studentLabel.hidden=!context?.studentName;
+ const prefix=active==='exercises'?'Your guides · Student program for ':'Student workspace · ';
+ studentLabel.textContent=context?.studentName?prefix+context.studentName:'';
  document.querySelector('#account-name').textContent=teacher?'Teacher':signedIn?context.username:'Not signed in';
  const role=document.querySelector('#account-role');
  role.hidden=teacher||!signedIn;
@@ -4289,7 +4339,7 @@ window.addEventListener('popstate',event=>{
 window.addEventListener('lz-account-change',()=>queueMicrotask(syncHistory));
 window.addEventListener('lz-workspace-ready',syncHistory);
 
-async function performNavigate(zone,options,enterZone){let c=window.LZStudent?.context();if(!c?.username)zone='programs';try{if(options.fromMain&&zone==='programs'&&active==='programs'&&c?.onProgramBoard){if(!await LZStudent.saveAndReturn())return false;}await closeContent();document.querySelector('#shell-status').hidden=true;if(zone!==active)await LZStudent.leave();if(options.restore&&zone!=='students'&&!await LZStudent.restoreHistoryOwner(options.restore.owner))zone='students';c=window.LZStudent?.context();if(!c?.username)zone='programs';extra.onclick=extra.oninput=extra.onchange=extra.onsubmit=null;extra.className='';active=zone;enterZone();const routes={route:options.restore?.detail,onRoute:(detail,mode)=>recordDetail(zone,detail,mode)};heading.hidden=zone!=='programs';document.querySelectorAll('[data-nav]').forEach(b=>{if(b.dataset.nav===zone)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});heading.hidden=zone!=='programs';heading.innerHTML='<div class="eyebrow">'+(zone==='programs'?'YOUR PROGRAMMING WORKSPACE':'LEARNING ZONE')+'</div><h1>'+labels[zone]+'</h1><p>'+descriptions[zone]+'</p>';document.querySelector('#breadcrumb').textContent='Workspace / '+labels[zone];board.hidden=!['programs','students'].includes(zone);extra.hidden=['programs','students'].includes(zone);if(zone==='programs')await LZStudent.programs({openBoard:options.fromMain,route:options.restore?.detail});if(zone==='students')await LZStudent.students();if(zone==='exercises')libraryInstance=await mountContent(LZExercises,extra,{...routes,username:(c.owner||c.member.id),admin:c.admin,onAddExercise:e=>LZStudent.addExercise(e),returnToWorkout:async day=>{await navigate('programs');if(active==='programs')showMessage('Exercise added to '+day+'.');}});if(zone==='anatomy')libraryInstance=await mountContent(LZAnatomy,extra,{username:(c.owner||c.member.id),admin:c.admin});if(zone==='cases')libraryInstance=await mountContent(LZCases,extra,{...routes,username:(c.owner||c.member.id),admin:c.admin,onCreateAthlete:async data=>{if(await LZStudent.createFromCase(data))await navigate('programs');}});if(zone==='library')libraryInstance=await mountContent(LZLibrary,extra,{...routes,username:(c.owner||c.member.id),admin:c.admin});if(zone==='whiteboard')libraryInstance=await mountContent(LZWhiteboard,extra,{username:(c.owner||c.member.id),admin:c.admin});refreshAccount();iconify();return true;}catch(e){showMessage(e.message,true);return false;}}
+async function performNavigate(zone,options,enterZone){let c=window.LZStudent?.context();if(!c?.username)zone='programs';try{if(options.fromMain&&zone==='programs'&&active==='programs'&&c?.onProgramBoard){if(!await LZStudent.saveAndReturn())return false;}await closeContent();document.querySelector('#shell-status').hidden=true;if(zone!==active)await LZStudent.leave();if(options.restore&&zone!=='students'&&!await LZStudent.restoreHistoryOwner(options.restore.owner))zone='students';c=window.LZStudent?.context();if(!c?.username)zone='programs';extra.onclick=extra.oninput=extra.onchange=extra.onsubmit=null;extra.className='';active=zone;enterZone();const routes={route:options.restore?.detail,onRoute:(detail,mode)=>recordDetail(zone,detail,mode)};heading.hidden=zone!=='programs';document.querySelectorAll('[data-nav]').forEach(b=>{if(b.dataset.nav===zone)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});heading.hidden=zone!=='programs';heading.innerHTML='<div class="eyebrow">'+(zone==='programs'?'YOUR PROGRAMMING WORKSPACE':'LEARNING ZONE')+'</div><h1>'+labels[zone]+'</h1><p>'+descriptions[zone]+'</p>';document.querySelector('#breadcrumb').textContent='Workspace / '+labels[zone];board.hidden=!['programs','students'].includes(zone);extra.hidden=['programs','students'].includes(zone);if(zone==='programs')await LZStudent.programs({openBoard:options.fromMain,route:options.restore?.detail});if(zone==='students')await LZStudent.students();if(zone==='exercises')libraryInstance=await mountContent(LZExercises,extra,{...routes,username:c.member.id,programStudent:c.studentName,admin:c.admin,onAddExercise:e=>LZStudent.addExercise(e),returnToWorkout:async day=>{await navigate('programs');if(active==='programs')showMessage('Exercise added to '+day+'.');}});if(zone==='anatomy')libraryInstance=await mountContent(LZAnatomy,extra,{...routes,username:(c.owner||c.member.id),admin:c.admin});if(zone==='cases')libraryInstance=await mountContent(LZCases,extra,{...routes,username:(c.owner||c.member.id),admin:c.admin,onCreateAthlete:async data=>{if(await LZStudent.createFromCase(data))await navigate('programs');}});if(zone==='library')libraryInstance=await mountContent(LZLibrary,extra,{...routes,username:(c.owner||c.member.id),admin:c.admin});if(zone==='whiteboard')libraryInstance=await mountContent(LZWhiteboard,extra,{...routes,username:(c.owner||c.member.id),admin:c.admin});refreshAccount();iconify();return true;}catch(e){showMessage(e.message,true);return false;}}
 function showMessage(message,error=false){
  const notice=document.querySelector('#shell-status');
  if(error&&!extra.hidden&&Array.from(extra.querySelectorAll('[role="alert"]')).some(alert=>alert.textContent===message)){notice.hidden=true;return;}

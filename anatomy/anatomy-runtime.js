@@ -279,8 +279,8 @@ window.LZAnatomyRuntime={modelCredits,mount(host,opts={}){
     if (lensActive) for (const model of lensViewers()) model.setMuscleLens(null);
     if (cameraBeforeLens) {
       q('#azc-camera').value = cameraBeforeLens.view;
-      comparisonZoom = cameraBeforeLens.zoom;
-      comparisonOrbit = cameraBeforeLens.orbit;
+      comparisonZoom = cameraBeforeLens.zoom||0;
+      comparisonOrbit = comparison()?cameraBeforeLens.orbit:null;
       cameraBeforeLens = null;
     }
     lensPending = lensActive = false;
@@ -291,7 +291,8 @@ window.LZAnatomyRuntime={modelCredits,mount(host,opts={}){
     delete muscleTab.dataset.failed;
     for (const button of inspection.querySelectorAll('[aria-pressed]')) button.setAttribute('aria-pressed','false');
   }
-  listen(muscleTab,'click',async () => {
+  listen(muscleTab,'click',()=>toggleMuscle());
+  async function toggleMuscle(saved){
     if (lensActive || lensPending) {
       closeMuscleLens();
       muscleStatus.textContent = 'Muscle layer closed';
@@ -306,7 +307,7 @@ window.LZAnatomyRuntime={modelCredits,mount(host,opts={}){
       const module = await loadMuscleModule();
       const create = await module.prepare(lesson);
       if (request !== lensRequest || destroyed) return;
-      cameraBeforeLens = {view:q('#azc-camera').value,zoom:comparisonZoom,orbit:comparisonOrbit};
+      cameraBeforeLens = cameraRoute();
       comparisonZoom = 0;
       comparisonOrbit = null;
       lensActive = true;
@@ -321,6 +322,13 @@ window.LZAnatomyRuntime={modelCredits,mount(host,opts={}){
       inspection.hidden = false;
       muscleTab.setAttribute('aria-pressed','true');
       muscleTab.removeAttribute('aria-label');
+      const key=saved?.selection;
+      if(Array.isArray(key?.peeled)&&Array.isArray(key?.inspection)){
+        const first=lensViewers()[0];
+        first.inspectMuscle('select',key,comparison());
+        syncMuscleSelection(first.inspectMuscle('selection'),first);
+      }
+      restoreCamera(saved?.lensCamera);
     } catch (error) {
       if (request !== lensRequest || destroyed) return;
       closeMuscleLens();
@@ -331,7 +339,8 @@ window.LZAnatomyRuntime={modelCredits,mount(host,opts={}){
     } finally {
       if (request === lensRequest) { lensPending = false; muscleTab.removeAttribute('aria-busy'); }
     }
-  });
+    rememberLesson();
+  }
   const {lessons,stages,babyTime,duration}=window.azDevelopmentLessons;
   const development=()=>lessons[state.movement];
   const movementGroup=document.createElement('optgroup');movementGroup.label='Development & Locomotion';
@@ -529,7 +538,7 @@ window.LZAnatomyRuntime={modelCredits,mount(host,opts={}){
             if(comparisonZoom)model.zoomCamera(1.2**comparisonZoom);
             comparisonViewers.push({id,viewer:model});
             if(index<ids.length)comparisonFrame=requestAnimationFrame(createNext);
-            else muscleTab.disabled = false;
+            else {muscleTab.disabled=false;restoreMuscle();}
           }catch(error){
             disposeComparison();pause();const notice=document.createElement('p');notice.setAttribute('role','alert');notice.className='azc-com-error';notice.textContent='The squat comparison could not load. Choose another movement and reopen it to retry.';q('#azc-com-grid').appendChild(notice);
           }
@@ -546,14 +555,14 @@ window.LZAnatomyRuntime={modelCredits,mount(host,opts={}){
     }
   }
   function leaveTension(){if(!tensionActive)return;stageArea.prepend(fullscreenButton,fullscreenStatus);tension?.destroy();tension=null;tensionActive=false;root.classList.remove('azc-tension-active');q('#azc-tension-pane').hidden=true;}
-  function openTension(){
+  function openTension(saved){
     balanceLegend.hidden=true;
     if (tensionActive) { tension?.reset(); return; }
     pause();q('#azc-options').open=false;
     root.classList.remove('azc-build-active');
     viewer?.dispose();viewer=null;comparisonActive=false;disposeComparison();tensionActive=true;root.classList.add('azc-tension-active');q('#azc-tension-pane').hidden=false;q('#azc-body-movement').value='';q('#azc-exercise').value='tension';q('#azc-body-field').classList.remove('is-active');q('#azc-exercise-field').classList.add('is-active');
     root.anatomyExerciseState={...state,playing:false,section:'tension'};
-    try{if(!window.LZAnatomyTension?.mount)throw Error('Tension & DOF could not load. Choose another movement and reopen it to retry.');tension=window.LZAnatomyTension.mount(q('#azc-tension-pane'));
+    try{if(!window.LZAnatomyTension?.mount)throw Error('Tension & DOF could not load. Choose another movement and reopen it to retry.');tension=window.LZAnatomyTension.mount(q('#azc-tension-pane'),saved);
       q('.tf-model').append(fullscreenButton,fullscreenStatus);
     }catch(error){const notice=document.createElement('p');notice.setAttribute('role','alert');notice.textContent=error.message;q('#azc-tension-pane').replaceChildren(notice);}
   }
@@ -647,10 +656,58 @@ window.LZAnatomyRuntime={modelCredits,mount(host,opts={}){
   }
   function setAmount(value){direction=value<state.amount?-1:1;pause();state.amount=Math.max(applied()||development()?0:-1,Math.min(1,value));render();}
   function defaultView(){if(development())return state.movement==='chimp'&&state.mode==='chain'?'front':'oblique';if(applied())return exercises[state.movement].view;return ['tilt','ribshift'].includes(state.movement)?'side':state.movement==='scapula'?'back':state.movement==='hip'?'oblique':state.movement==='foot'?(state.mode==='chain'?'front':'oblique'):'front';}
-  function selectMovement(value) {
+  function cameraRoute(){
+    const view=q('#azc-camera').value;
+    if(comparison())return {view,zoom:comparisonZoom,orbit:comparisonOrbit};
+    const angle=viewer?.debugCamera?.();
+    return {view,orbit:view?null:{yaw:angle?.yaw,pitch:angle?.pitch},distance:angle?.distance,width:root.clientWidth};
+  }
+  function restoreCamera(camera){
+    if(!camera)return;
+    const menu=q('#azc-camera'),orbit=camera.orbit;
+    if(camera.view&&[...menu.options].some(option=>option.value===camera.view)){
+      menu.value=camera.view;setCamera(camera.view);
+    }else if(Number.isFinite(orbit?.yaw)&&Number.isFinite(orbit?.pitch)){
+      menu.value='';
+      if(comparison())comparisonOrbit=orbit;
+      for(const model of lensViewers())model.setOrbit(orbit.yaw,orbit.pitch);
+    }
+    if(comparison()){
+      if(Number.isFinite(camera.zoom)&&camera.zoom)stepZoom(camera.zoom);
+    }else if(camera.width===root.clientWidth&&Number.isFinite(camera.distance)&&camera.distance>0){
+      const distance=viewer?.debugCamera?.().distance;
+      if(distance&&Math.abs(distance-camera.distance)>.0001)viewer.zoomCamera(camera.distance/distance);
+    }
+  }
+  function anatomyRoute(){
+    if(tensionActive)return {movement:'tension',lesson:tension?.route?.()};
+    const muscle=lensActive?lensViewers()[0]?.inspectMuscle('selection')?.key:null;
+    return {...state,direction,camera:cameraBeforeLens||cameraRoute(),muscle:lensActive||lensPending,
+      selection:muscle,lensCamera:lensActive?cameraRoute():null};
+  }
+  function rememberLesson(){
+    if(!destroyed)opts.onRoute?.(anatomyRoute(),'replace');
+  }
+  function restoreSetup(saved){
+    if(Number.isFinite(saved.amount))state.amount=Math.max(applied()||development()?0:-1,Math.min(1,saved.amount));
+    direction=saved.direction===-1?-1:1;
+    if(!applied()&&['chain','local'].includes(saved.mode))state.mode=saved.mode;
+    if(applied()&&saved.scenario==='b')state.scenario='b';
+    if(saved.side==='left')state.side='left';
+    for(const {key,builds} of selectors)if(Object.hasOwn(builds,saved[key]))state[key]=saved[key];
+    for(const key of ['splitStanceOption','ghost','labels'])state[key]=saved[key]===true;
+  }
+  let pendingLens=null;
+  function restoreMuscle(){
+    if(!pendingLens||muscleTab.disabled)return;
+    const saved=pendingLens;pendingLens=null;
+    toggleMuscle(saved);
+  }
+  function selectMovement(value,saved) {
+    pendingLens=null;
     if (value === 'tension') {
       closeMuscleLens();
-      openTension();
+      openTension(saved?.lesson);
       return;
     }
     if (!anatomy[value] && !exercises[value] && !lessons[value]) return;
@@ -660,6 +717,7 @@ window.LZAnatomyRuntime={modelCredits,mount(host,opts={}){
     direction = ribDirection = 1;
     previousRibWidth = null;
     Object.assign(state, movementDefaults(value));
+    if(saved)restoreSetup(saved);
     q('#azc-body-movement').value = applied() ? '' : value;
     q('#azc-exercise').value = applied() ? value : '';
     q('#azc-side').value = state.side;
@@ -671,6 +729,10 @@ window.LZAnatomyRuntime={modelCredits,mount(host,opts={}){
     if (comparison() && q('.azc-com-error')) comparisonActive = false;
     render();
     resetCamera();
+    if(saved){
+      restoreCamera(saved.camera);
+      if(saved.muscle&&muscleLessons.has(value)){pendingLens=saved;restoreMuscle();}
+    }
   }
   listen(q('#azc-body-movement'),'change',e=>selectMovement(e.target.value));listen(q('#azc-exercise'),'change',e=>selectMovement(e.target.value));
   all('[data-azc-mode]').forEach(b=>listen(b,'click',()=>{if(wholeChainOnly())return;if(state.movement==='chimp'){pause();state.amount=0;state.mode=b.dataset.azcMode;render();const view=defaultView();q('#azc-camera').value=view;setCamera(view);return;}if(applied()){const next=b.dataset.azcMode==='local'?'a':'b';if(next!==state.scenario)state.splitStanceOption=false;state.scenario=next;state.mode='chain';}else state.mode=b.dataset.azcMode;render();announceMuscleSelection();if(!lensActive&&state.movement==='foot'){const view=defaultView();q('#azc-camera').value=view;setCamera(view);}}));
@@ -699,9 +761,18 @@ window.LZAnatomyRuntime={modelCredits,mount(host,opts={}){
     }
   });
   listen(document,'visibilitychange',()=>{if(document.hidden && !tensionActive)pause();});
-  selectMovement(state.movement);
+  // Restore a paused lesson, with the same setup, without adding a new history step for each adjustment.
+  const saved=opts.route,lesson=saved?.movement;
+  if(lesson==='tension'||[anatomy,exercises,lessons].some(group=>Object.hasOwn(group,lesson)))selectMovement(lesson,saved);
+  else selectMovement(state.movement);
+  for(const type of ['click','change','pointerup','keyup'])listen(root,type,rememberLesson);
+  let saveTimer;
+  function queueLesson(){clearTimeout(saveTimer);saveTimer=setTimeout(rememberLesson,160);}
+  for(const type of ['input','wheel'])listen(root,type,queueLesson,{passive:true});
+  listeners.push(()=>clearTimeout(saveTimer));
 
   return {
+    route:anatomyRoute,
     flush:async()=>{},
     destroy(){
       if(destroyed)return;

@@ -34,8 +34,6 @@
     tension_pushup:'bfADJiT99x88PDUT2cTEbO0CJiYB+iA8PDQQ1cTEaun/JikJACQ8PC8JzcTEaeX8Ji4SByc7Oif/x8TEZ9/5JzMdECw7NR7yxMTEZdn1KDkmGDE8MRXmxMTEZNXzKT0tHTU8LxDexMTEY9PxKT8wIDY8Lg7axMTEY9PxKUAwIDc8Lg3ZxMTEY9PxKT8wIDY8Lg7axMTEZNXzKT0tHTU8LxDexMTEZdn1KDkmGDE8MRXmxMTEZ9/5JzMdECw7NR7yxMTEaeX8Ji4SByc7Oif/x8TEaun/JikJACQ8PC8JzcTEbO0CJiYB+iA8PDQQ1cTEbfADJiT99x88PDUT2cTE',
     tension_swing:'SqjJbW48PDw3K8TExMTES6TSbG48PDw5LMXExMTEQ5jgbW48PDw8LsfExMTELJ7ZV2I6Ozs5MdbLxcTEFMbbHDQuMzMvJv7nzsTE/eDnAhghJyglHhH84MfE9ePpAhYeIyQiHRL/58rE9ePpAhYeIyQhHBIA58rE9ePpAhYeIyQhHBIA58rE9ePpAhYeIyQhHBIA58rE9ePpAhYeIyQiHRL/58rE/eDnAhghJyglHhH84MfEFMbbHDQuMzMvJv7nzsTELJ7ZV2I6Ozs5MdbLxcTEQ5jgbW48PDw8LsfExMTES6TSbG48PDw5LMXExMTESqjJbW48PDw3K8TExMTE',
     tension_pogo:'/e3w/AcLDhAREA0G/PDl/N7l/A8YHiEhHhYI9NzN/NXe/BUhKSwrJxsH7MvE/Nbe/BQgKCsqJhsI7c3F/OHn/A0VGx4dGxUI9uDR/e/y/QUKDQ4ODgsG/fPo/vP1/QMGCQoKCggF//fw/vP1/QMGCAoKCggF//fw/vP1/QMGCAoKCggF//fw/vP1/QMGCAoKCggF//fw/vP1/QMGCAoKCggF//fw/vP1/QMGCAoKCggF//fw/vP1/QMGCAoKCggF//fw/vP1/QMGCAoKCggF//fw/vP1/QMGCAoKCggF//fw/vP1/QMGCAoKCggF//fw/vP1/QMGCAoKCggF//fw',
-    row_a:'FOni5/H5BRIbHR0XCffi',
-    row_b:'bRj+HPb4CBw5PDcqGcTE',
     press_a:'kxAR9uTi4+bq6/YMLDky',
     press_b:'ISUpG9vQzs/b9Tc4OyMq',
     pullup_a:'JeDe7v0IExwiJSIVAOXJ',
@@ -884,7 +882,12 @@
       spineGuide.visible=false;torso.visible=true;head.visible=true;pelvis.visible=true;
       arms.forEach(a=>a.node.visible=false);torso.children.forEach(o=>{if(o.isMesh&&o.material===ctxM)o.visible=false;});
       // Rib attachments follow the vertebral curve rather than one rigid chest tilt.
-      if(!squat&&!rdl&&!dip)for(let i=0;i<ribs.length;i++){
+      if(m==='row'){
+        // Seat the ribs before applying the support-specific rib expansion.
+        torso.rotation.set(b?.065:0,0,0);
+        head.quaternion.copy(torso.quaternion);
+        fitAxialPose(phase);
+      }else if(!squat&&!rdl&&!dip)for(let i=0;i<ribs.length;i++){
         const r=ribs[i],level=2.35-Math.floor(i/2)*.132;
         r.position.copy(torso.worldToLocal(centreAt(level)));r.rotation.x=angleAt(level)-torsoAngle;r.scale.set(1,1,1);
       }
@@ -988,7 +991,7 @@
       for(const key in regionMaterials)regionMaterials[key].color.setHex(key==='context'?palettes.context:palettes.ivory);
       if(m==='press')for(const s of scapulae)studyMaterial(s.node,studyScapMat);
       landmarks.forEach(x=>x.visible=false);ghost.visible=false;model.updateMatrixWorld(true);
-      exerciseDebug={movement:state.movement,scenario:state.scenario||'a',phase,pelvisPitch,basePitch,lumbar,thoracic,cervical,rearShift,posteriorExpansion:expansion,protraction:pro,headPitch:angleAt(2.95),spine:[.25,.70,1.20,1.75,2.25,2.60].map(r=>centreAt(r).toArray()),legs:legChecks,arms:armChecks,bar:gripCentre?gripCentre.toArray():null,support:m==='press'?{backrestAngle:78,padOpacity:studyPadMat.opacity,backrestCentre:pressBackrest.position.toArray(),scapulaeHighlighted:true}:null};
+      exerciseDebug={movement:state.movement,scenario:state.scenario||'a',phase,pelvisPitch,basePitch,lumbar,thoracic,cervical,rearShift,posteriorExpansion:expansion,protraction:pro,headPitch:m==='row'?head.rotation.x:angleAt(2.95),spine:[.25,.70,1.20,1.75,2.25,2.60].map(r=>centreAt(r).toArray()),legs:legChecks,arms:armChecks,bar:gripCentre?gripCentre.toArray():null,support:m==='press'?{backrestAngle:78,padOpacity:studyPadMat.opacity,backrestCentre:pressBackrest.position.toArray(),scapulaeHighlighted:true}:null};
     }
 
     // A quiet floor and support contact remain useful when the model rotates.
@@ -2298,9 +2301,10 @@
       const m=state.movement;
       const splitStance=splitStanceIds.has(m);
       let key=m,phase=amount;
-      if(['bench','pushup','row','press','pullup'].includes(m))key+='_'+(state.scenario==='b'?'b':'a');
+      if(['bench','pushup','press','pullup'].includes(m))key+='_'+(state.scenario==='b'?'b':'a');
       const dip=m==='dips';
-      const fittedChest=dip||m==='rdl'||m==='squat'||m==='squat_types'||m==='tension_cat';
+      const row=m==='row';
+      const fittedChest=row||dip||m==='rdl'||m==='squat'||m==='squat_types'||m==='tension_cat';
       const braced=isConventionalPull(m);
       // The pelvis and the cervical bones retain their original dimensions.
       // Seat the two ends of the scaled thoracolumbar column against them.
@@ -2316,6 +2320,9 @@
         // The reference surfaces already contain the spinal curves. Carry the
         // column with the pelvis throughout the braced lifts.
         if(braced)v.q.copy(base.q);
+        // The atlas already includes the thoracic curve. Blend the pelvic tilt
+        // out by T12 so reaching for the handles does not round the upper back.
+        else if(row)v.q.copy(base.q).slerp(torso.quaternion,T.MathUtils.smoothstep(i,0,5));
         else if(splitStance||dip){
           // Spread the hinge and twist from the pelvis through the lower
           // thorax. The upper cage and sternum share one chest orientation.
@@ -2333,13 +2340,13 @@
         seatCostovertebralJoints();
         return;
       }
-      const top=axial[16];top.q.copy(top.node.quaternion);
+      const top=axial[16];top.q.copy(row?torso.quaternion:top.node.quaternion);
       const diff=axial[15].q.angleTo(top.q);if(diff>.098)top.q.slerp(axial[15].q,1-.098/diff);
       joinLevels(axial[15],top,15,scale);
       for(const level of axial)seatSurface(level);
       if(splitStance)seatSplitStanceChest(top);
       else if(fittedChest)seatFittedChest(top,scale);
-      else if(['row','tension_deadlift','deadlift_types'].includes(m))carryRibsWithVertebrae();
+      else if(['tension_deadlift','deadlift_types'].includes(m))carryRibsWithVertebrae();
       if(!fittedChest&&!braced&&!splitStance)seatCostovertebralJoints();
       if(!skull||!neck.every(Boolean))return;
       const lower=axial[16];
@@ -2368,7 +2375,7 @@
       setJointPose(amount);
       const gripMovement=state.movement==='squat_types'?'squat':state.movement;
       // These lifts need the final ribs before solving shoulder or bar contact.
-      if(!['squat','rdl','bench','press','pullup','dips','tension_cat'].includes(gripMovement))fitAxialPose(amount);
+      if(!['squat','rdl','row','bench','press','pullup','dips','tension_cat'].includes(gripMovement))fitAxialPose(amount);
       if(state.movement!=='bench')fitCostalCartilage?.();
       if(exerciseArms.visible&&!previewDebug)fitShoulderGirdle?.fitHands(gripMovement);
       fitShoulderGirdle?.(gripMovement);

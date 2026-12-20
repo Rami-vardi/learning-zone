@@ -1347,7 +1347,7 @@ async function request(op,data={},options={}){
   let text='';try{text=await response.text();payload=text?JSON.parse(text):{};}catch{throw Object.assign(Error('The online service returned an unreadable response. Please try again.'),{status:response.status||502,retryable:true});}
   if(entering&&loginRequest!==enterSequence)throw sessionChanged();
   if(!entering&&!loggingOut){const current=readSession();if(requestGeneration!==generation||current&&current.access_token!==active.access_token)throw sessionChanged();if(!current){clearSession(false);announce('lz-cloud-auth-required',{message:'Sign in again to continue saving online.'});throw authError();}}
-  if(entering && response.status===401 && ['TOTP_REQUIRED','TOTP_INCORRECT'].includes(payload?.code)){
+  if(entering && !data.teacher_code_only && response.status===401 && ['TOTP_REQUIRED','TOTP_INCORRECT'].includes(payload?.code)){
    const {askForCode}=await import('./teacher-security/prompt.js');
    const totp=await askForCode(payload.error);
    if(loginRequest!==enterSequence)throw sessionChanged();
@@ -3180,9 +3180,41 @@ const catalog=[...new Set((window.__exerciseSourceCatalog?.records||[]).filter(x
 root.querySelector('#lz-exercises').innerHTML=(window.LZIdentity?.search('',3000)||catalog.map(name=>({name}))).map(r=>`<option value="${esc(r.name)}"></option>`).join('');
 async function api(op,data={}){return LZLocal.api(op,data);}
 function error(e){if(e.sessionChanged)return;say(e.name==='AbortError'?'The server took too long. Your draft is preserved; retry or return later.':e.message||String(e));saveStatus('error',conflict?'Needs review':'Save failed');message.setAttribute('role','alert');if(workspaceActive&&serialized()!==lastSaved){preserveDraft();if(!conflict)recoveryPanel(preserveDraft()?'Your draft is preserved on this computer. Reconnect or retry saving to sync it online.':'Browser draft storage is unavailable. Keep this workspace open and export your work before leaving.')}}
-function login(){
+const teacherCodeAvailable=()=>Date.now()<Date.parse('2026-12-21T22:00:00Z');
+function login(useCode=new URLSearchParams(location.search).get('teacher')==='1'){
  window.dispatchEvent(new Event('lz-account-change'));
  accountBar.innerHTML='';accountBar.dataset.student='';root.querySelector('.chrome .account').textContent='Student Workspace';
+ if(useCode&&teacherCodeAvailable()){
+  screen.innerHTML=`<main><section class="new-profile">
+   <h1>Teacher sign in</h1>
+   <p id="teacher-code-help">Enter the Learning Zone code from Google Authenticator.</p>
+   <form data-teacher-code>
+    <label>Six digit code<input name="totp" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" aria-describedby="teacher-code-help" required></label>
+    <span role="alert" hidden></span>
+    <button class="primary" type="submit">Enter Learning Zone</button>
+    <button type="button" data-regular-login>Sign in with username and password</button>
+   </form>
+  </section></main>`;
+  const form=screen.querySelector('[data-teacher-code]'),input=form.elements.totp,alert=form.querySelector('[role=alert]');
+  form.querySelector('[data-regular-login]').onclick=()=>login(false);
+  form.onsubmit=async event=>{
+   event.preventDefault();
+   if(input.disabled)return;
+   const code=input.value;
+   input.value='';alert.hidden=true;
+   for(const el of form.elements)el.disabled=true;
+   try{
+    session=await api('enter',{teacher_code_only:true,totp:code});
+    await bootstrap();
+   }catch(e){
+    if(e.code==='TEACHER_CODE_EXPIRED'){login(false);say(e.message);return;}
+    alert.textContent=e.message;alert.hidden=false;
+   }finally{
+    if(form.isConnected){for(const el of form.elements)el.disabled=false;input.focus();}
+   }
+  };
+  say('');input.focus();return;
+ }
  screen.innerHTML=`<main><section class="new-profile">
   <h1>Learning Zone</h1><p>Enter your username to open your online workspace.</p>
   <form data-username-entry>
@@ -3192,8 +3224,11 @@ function login(){
     <p class="summary-text" id="lz-login-password-help">Use your student password. First time here? Ask your teacher for your Authenticator setup link.</p>
    </div>
    <button class="primary">Enter Learning Zone</button>
+   ${teacherCodeAvailable()?'<button type="button" data-teacher-login>Teacher sign in with Authenticator</button>':''}
   </form>
  </section></main>`;
+ const teacherLogin=screen.querySelector('[data-teacher-login]');
+ if(teacherLogin)teacherLogin.onclick=()=>login(true);
  say('Work saves online automatically after signing in.');
  if(window.lucide)lucide.createIcons({attrs:{width:16,height:16}});
 }

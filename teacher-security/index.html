@@ -1,11 +1,34 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://nxuhqqbiowfnnzyciybq.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Teacher security | Learning Zone</title><link rel="stylesheet" href="./security.css"></head>
-<body class="lz-security"><main><p class="brand">Learning Zone</p><h1>Connect Google Authenticator</h1>
-<form id="start"><label for="password">Teacher password</label><input id="password" type="password" autocomplete="current-password" required><button>Continue</button></form>
-<section id="pair" hidden><p>On your Android phone, open Google Authenticator, tap <strong>+</strong>, then <strong>Scan a QR code</strong>.</p><img id="qr" alt="Scan this square with Google Authenticator">
-<details><summary>Set up using a key instead</summary><p>Choose <strong>Enter a setup key</strong> in Authenticator. Name the account Learning Zone and choose <strong>Time based</strong>.</p><code id="secret"></code><button id="copy" type="button">Copy setup key</button></details>
-<form id="confirm"><label for="code">Six digit code from your phone</label><input id="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required><button>Confirm and enable</button></form></section>
-<p role="status" id="status" aria-live="polite"></p><a href="../">Return to Learning Zone</a></main>
-<script defer src="./qr.js"></script><script type="module" src="./setup.js?v=20261208"></script></body></html>
+<title>Authenticator setup | Learning Zone</title>
+<link rel="stylesheet" href="./security.css?v=codes1"></head>
+<body class="lz-security">
+<main>
+ <p class="brand">Learning Zone</p>
+ <h1>Connect your Authenticator</h1>
+ <p id="account"></p>
+ <form id="start" hidden>
+  <p>Use Google Authenticator, Microsoft Authenticator or Apple Passwords. Keep this link and your setup key private.</p>
+  <button type="submit">Start setup</button>
+ </form>
+ <section id="pair" hidden>
+  <p class="scan">Scan this QR code with your Authenticator app.</p>
+  <img id="qr" alt="Private QR code for your Authenticator app">
+  <details id="manual">
+   <summary>Set up on this phone</summary>
+   <p>Copy the key below. In your Authenticator app, add a time based account named Learning Zone and paste the key. On iPhone, you can also add a verification code in Passwords. Then return here.</p>
+   <code id="secret"></code>
+   <button id="copy" type="button">Copy setup key</button>
+  </details>
+  <form id="confirm">
+   <label for="code">Enter the six digit code from your app</label>
+   <input id="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" enterkeyhint="go" required>
+   <button type="submit">Confirm code</button>
+  </form>
+ </section>
+ <p role="status" id="status" aria-live="polite"></p>
+ <a href="../?v=codes1">Return to Learning Zone</a>
+</main>
+<script defer src="./qr.js"></script><script type="module" src="./setup.js?v=codes1"></script>
+</body></html>

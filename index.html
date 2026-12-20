@@ -449,8 +449,18 @@ body{margin:0;background:#f3f6fa;font-family:Arial,sans-serif;color-scheme:light
 .progression-autosave-status{display:inline-block;margin-top:7px;font-size:13px;color:#63748a}.progression-autosave-status[data-state=saved]{color:#25715d}.progression-autosave-status[data-state=error]{color:#a43d3d}.progression-dialog [data-progression-error]:empty{display:none}
 
 </style><style>
-#student-learning-board [data-account-password-field]{margin:0}
-#student-learning-board [data-account-password-field] .summary-text{margin:6px 0 0}
+#student-learning-board .lz-entry{max-width:480px}
+@media(max-width:700px){.app-shell:has([data-username-entry]){grid-template-rows:auto 1fr}.app-shell:has([data-username-entry]) .app-sidebar{align-self:start}}
+#student-learning-board .lz-entry input{font-size:16px;min-height:44px}
+#student-learning-board .lz-entry [role=alert]{color:var(--danger);overflow-wrap:anywhere}
+#student-learning-board [data-username-entry] button{width:100%;min-height:44px}
+#student-learning-board [data-username-entry] .summary-text{margin:0}
+#student-learning-board [data-username-entry] input[name=totp]{font-variant-numeric:tabular-nums;letter-spacing:.16em}
+#student-learning-board [data-username-entry] input[name=totp]::placeholder{letter-spacing:normal}
+#student-learning-board .lz-private-link{max-width:min(440px,calc(100% - 24px));overflow-wrap:anywhere}
+#student-learning-board .lz-private-link input{min-width:0;font-size:16px}
+#student-learning-board .lz-private-link button{margin:12px 8px 0 0}
+#student-learning-board [data-student-dashboard] h2{overflow-wrap:anywhere}
 #cloud-import-local{margin-top:7px}
 #student-learning-board .student-status-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px;padding-bottom:12px;border-bottom:1px solid var(--line)}
 #student-learning-board .student-status-tabs button{display:inline-flex;gap:8px;align-items:center}
@@ -487,7 +497,7 @@ body{margin:0;background:#f3f6fa;font-family:Arial,sans-serif;color-scheme:light
 .app-shell .lz-student-label{font-size:13px;font-weight:650;line-height:1.4;color:var(--lz-blue,#2555b0);overflow-wrap:anywhere;min-width:0}
 .app-shell .lze-add-program .lz-student-label{display:block;margin-bottom:6px}
 .app-shell .app-topbar:has(#lz-student-context:not([hidden])){flex-wrap:wrap;row-gap:4px}
-</style><link rel="stylesheet" href="whiteboard-v2.css?v=60a3e2fc0176"><link rel="stylesheet" href="appearance-settings.css?v=20261123-desktop-audit"><link rel="stylesheet" href="exercise-pathways.css?v=5549b28e"><meta name="learning-zone-build" content="20261218-workspace"><link rel="stylesheet" href="learning-zone-design.css?v=e36a1f43"><link rel="stylesheet" href="learning-zone-controls.css?v=20261127-builder-fit2"></head><body><div class="app-shell"><a class="app-skip-link" href="#workspace-content">Skip to workspace</a><aside class="app-sidebar"><div class="app-brand"><span class="app-brand-mark"><i data-lucide="book-open" aria-hidden="true"></i></span><div><b>Learning Zone</b><small>RAMI VARDI</small></div></div><div id="workspace-navigation" hidden><div class="nav-caption">Your Workspace</div><nav class="app-nav" aria-label="Main navigation"><button data-nav="programs" aria-current="page"><i data-lucide="notebook-pen" aria-hidden="true"></i>Program Builder</button><button data-nav="exercises"><i data-lucide="dumbbell" aria-hidden="true"></i>Exercise Zone</button><button data-nav="anatomy"><i data-lucide="bone" aria-hidden="true"></i>Anatomy Zone</button><button data-nav="cases"><i data-lucide="users" aria-hidden="true"></i>Case Studies</button><button data-nav="library"><i data-lucide="library" aria-hidden="true"></i>Library Zone</button><button data-nav="whiteboard"><i data-lucide="notebook-pen" aria-hidden="true"></i>Whiteboard Zone</button><button data-nav="students"><i data-lucide="user-round-cog" aria-hidden="true"></i>Student Dashboard</button></nav></div><div class="app-sidebar-footer"><strong id="account-name">Not signed in</strong><span id="account-role">Username access</span><br><button id="help-button">Help & Online Storage</button><br><button id="shell-signout" hidden>Sign Out</button><br><button id="complete-backup" hidden>Export Accounts & Programs</button></div></aside><div class="app-main"><header class="app-topbar"><span class="app-breadcrumb" id="breadcrumb">Sign In</span><span id="lz-student-context" class="lz-student-label" role="status" hidden></span></header><main class="app-zone" id="workspace-content" tabindex="-1"><div id="zone-heading" class="app-heading" hidden><div class="eyebrow">Your Programming Workspace</div><h1>Program Builder</h1><p>Create practice athletes, define their goals, and build training programs.</p></div><div id="student-learning-board">
+</style><link rel="stylesheet" href="whiteboard-v2.css?v=60a3e2fc0176"><link rel="stylesheet" href="appearance-settings.css?v=20261123-desktop-audit"><link rel="stylesheet" href="exercise-pathways.css?v=5549b28e"><meta name="learning-zone-build" content="20261220-authenticator"><link rel="stylesheet" href="learning-zone-design.css?v=e36a1f43"><link rel="stylesheet" href="learning-zone-controls.css?v=20261127-builder-fit2"></head><body><div class="app-shell"><a class="app-skip-link" href="#workspace-content">Skip to workspace</a><aside class="app-sidebar"><div class="app-brand"><span class="app-brand-mark"><i data-lucide="book-open" aria-hidden="true"></i></span><div><b>Learning Zone</b><small>RAMI VARDI</small></div></div><div id="workspace-navigation" hidden><div class="nav-caption">Your Workspace</div><nav class="app-nav" aria-label="Main navigation"><button data-nav="programs" aria-current="page"><i data-lucide="notebook-pen" aria-hidden="true"></i>Program Builder</button><button data-nav="exercises"><i data-lucide="dumbbell" aria-hidden="true"></i>Exercise Zone</button><button data-nav="anatomy"><i data-lucide="bone" aria-hidden="true"></i>Anatomy Zone</button><button data-nav="cases"><i data-lucide="users" aria-hidden="true"></i>Case Studies</button><button data-nav="library"><i data-lucide="library" aria-hidden="true"></i>Library Zone</button><button data-nav="whiteboard"><i data-lucide="notebook-pen" aria-hidden="true"></i>Whiteboard Zone</button><button data-nav="students"><i data-lucide="user-round-cog" aria-hidden="true"></i>Student Dashboard</button></nav></div><div class="app-sidebar-footer"><strong id="account-name">Not signed in</strong><span id="account-role">Username access</span><br><button id="help-button">Help & Online Storage</button><br><button id="shell-signout" hidden>Sign Out</button><br><button id="complete-backup" hidden>Export Accounts & Programs</button></div></aside><div class="app-main"><header class="app-topbar"><span class="app-breadcrumb" id="breadcrumb">Sign In</span><span id="lz-student-context" class="lz-student-label" role="status" hidden></span></header><main class="app-zone" id="workspace-content" tabindex="-1"><div id="zone-heading" class="app-heading" hidden><div class="eyebrow">Your Programming Workspace</div><h1>Program Builder</h1><p>Create practice athletes, define their goals, and build training programs.</p></div><div id="student-learning-board">
 
 
 
@@ -499,7 +509,7 @@ body{margin:0;background:#f3f6fa;font-family:Arial,sans-serif;color-scheme:light
 
 
 </div>
-<div id="extra-zone" hidden></div><p class="app-notice" id="shell-status" role="status" hidden></p></main></div></div><dialog class="app-modal" id="help-dialog" aria-labelledby="help-title"><header><h2 id="help-title">Help &amp; Online Storage</h2><button id="close-help" aria-label="Close help">Close</button></header><p>Use the username your teacher assigned to open your workspace. Your programs, goals, and exercise progressions save online. If a save is interrupted, keep the workspace open and use Retry when the connection returns.</p><p>To compare two plans for one exercise, open an athlete in Program builder and choose <strong>Add Alternative Progression</strong> on the exercise. Both plans share the same goal.</p><p>In Anatomy zone, choose a body movement or an exercise to see Johnny demonstrate it. Drag the slider to inspect a position, or choose <strong>Play</strong> to watch the movement.</p><p>Use <strong>Export Work</strong> in Program builder to download the current workspace. A teacher can use <strong>Export Online Workspaces</strong> for all program workspaces. Download PDFs separately in Library zone.</p><button id="restore-complete">Restore Accounts & Programs Backup</button><input type="file" accept=".json,application/json" id="complete-backup-file" hidden><p><small data-release-version></small></p></dialog>
+<div id="extra-zone" hidden></div><p class="app-notice" id="shell-status" role="status" hidden></p></main></div></div><dialog class="app-modal" id="help-dialog" aria-labelledby="help-title"><header><h2 id="help-title">Help &amp; Online Storage</h2><button id="close-help" aria-label="Close help">Close</button></header><p>Sign in with your username and the six digit Learning Zone code from your Authenticator app. If you need to connect a phone, ask your teacher for a private setup link. Your programs, goals, and exercise progressions save online. If a save is interrupted, keep the workspace open and use Retry when the connection returns.</p><p>To compare two plans for one exercise, open an athlete in Program builder and choose <strong>Add Alternative Progression</strong> on the exercise. Both plans share the same goal.</p><p>In Anatomy zone, choose a body movement or an exercise to see Johnny demonstrate it. Drag the slider to inspect a position, or choose <strong>Play</strong> to watch the movement.</p><p>Use <strong>Export Work</strong> in Program builder to download the current workspace. A teacher can use <strong>Export Online Workspaces</strong> for all program workspaces. Download PDFs separately in Library zone.</p><button id="restore-complete">Restore Accounts & Programs Backup</button><input type="file" accept=".json,application/json" id="complete-backup-file" hidden><p><small data-release-version></small></p></dialog>
 <script>
 /**
  * @license lucide v0.468.0 - ISC
@@ -1347,12 +1357,6 @@ async function request(op,data={},options={}){
   let text='';try{text=await response.text();payload=text?JSON.parse(text):{};}catch{throw Object.assign(Error('The online service returned an unreadable response. Please try again.'),{status:response.status||502,retryable:true});}
   if(entering&&loginRequest!==enterSequence)throw sessionChanged();
   if(!entering&&!loggingOut){const current=readSession();if(requestGeneration!==generation||current&&current.access_token!==active.access_token)throw sessionChanged();if(!current){clearSession(false);announce('lz-cloud-auth-required',{message:'Sign in again to continue saving online.'});throw authError();}}
-  if(entering && !data.teacher_code_only && response.status===401 && ['TOTP_REQUIRED','TOTP_INCORRECT'].includes(payload?.code)){
-   const {askForCode}=await import('./teacher-security/prompt.js');
-   const totp=await askForCode(payload.error);
-   if(loginRequest!==enterSequence)throw sessionChanged();
-   return request('enter',{...data,totp},options);
-  }
   if(!response.ok){if(loggingOut&&response.status===401)return {ok:true};const message=typeof payload?.error==='string'?payload.error:typeof payload?.error?.message==='string'?payload.error.message:typeof payload?.message==='string'?payload.message:'The online action could not be completed.';if(response.status===401&&!entering){if(requestGeneration===generation&&readSession()?.access_token===active?.access_token)clearSession(false);announce('lz-cloud-auth-required',{message:'Sign in again to continue saving online.'});throw authError();}throw Object.assign(Error(message),{status:response.status,retryable:response.status>=500||response.status===429,...(typeof payload?.code==='string'?{code:payload.code}:{})});}
   if(entering){generation++;return storeSession(payload);}
   if(op==='session'){if(!validMember(payload?.member)||payload.member.id!==active.member.id)throw Error('The online account could not be verified. Sign in again.');if(requestGeneration===generation&&readSession()?.access_token===active.access_token)storeSession({...active,member:payload.member});}
@@ -3180,133 +3184,70 @@ const catalog=[...new Set((window.__exerciseSourceCatalog?.records||[]).filter(x
 root.querySelector('#lz-exercises').innerHTML=(window.LZIdentity?.search('',3000)||catalog.map(name=>({name}))).map(r=>`<option value="${esc(r.name)}"></option>`).join('');
 async function api(op,data={}){return LZLocal.api(op,data);}
 function error(e){if(e.sessionChanged)return;say(e.name==='AbortError'?'The server took too long. Your draft is preserved; retry or return later.':e.message||String(e));saveStatus('error',conflict?'Needs review':'Save failed');message.setAttribute('role','alert');if(workspaceActive&&serialized()!==lastSaved){preserveDraft();if(!conflict)recoveryPanel(preserveDraft()?'Your draft is preserved on this computer. Reconnect or retry saving to sync it online.':'Browser draft storage is unavailable. Keep this workspace open and export your work before leaving.')}}
-const teacherCodeAvailable=()=>Date.now()<Date.parse('2026-12-21T22:00:00Z');
-function login(useCode=new URLSearchParams(location.search).get('teacher')==='1'){
+function login(){
  window.dispatchEvent(new Event('lz-account-change'));
- accountBar.innerHTML='';accountBar.dataset.student='';root.querySelector('.chrome .account').textContent='Student Workspace';
- if(useCode&&teacherCodeAvailable()){
-  screen.innerHTML=`<main><section class="new-profile">
-   <h1>Teacher sign in</h1>
-   <p id="teacher-code-help">Enter the Learning Zone code from Google Authenticator.</p>
-   <form data-teacher-code>
-    <label>Six digit code<input name="totp" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" aria-describedby="teacher-code-help" required></label>
-    <span role="alert" hidden></span>
-    <button class="primary" type="submit">Enter Learning Zone</button>
-    <button type="button" data-regular-login>Sign in with username and password</button>
-   </form>
-  </section></main>`;
-  const form=screen.querySelector('[data-teacher-code]'),input=form.elements.totp,alert=form.querySelector('[role=alert]');
-  form.querySelector('[data-regular-login]').onclick=()=>login(false);
-  form.onsubmit=async event=>{
-   event.preventDefault();
-   if(input.disabled)return;
-   const code=input.value;
-   input.value='';alert.hidden=true;
-   for(const el of form.elements)el.disabled=true;
-   try{
-    session=await api('enter',{teacher_code_only:true,totp:code});
-    await bootstrap();
-   }catch(e){
-    if(e.code==='TEACHER_CODE_EXPIRED'){login(false);say(e.message);return;}
-    alert.textContent=e.message;alert.hidden=false;
-   }finally{
-    if(form.isConnected){for(const el of form.elements)el.disabled=false;input.focus();}
-   }
-  };
-  say('');input.focus();return;
- }
- screen.innerHTML=`<main><section class="new-profile">
-  <h1>Learning Zone</h1><p>Enter your username to open your online workspace.</p>
-  <form data-username-entry>
-   <label>Username<input name="username" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false"></label>
-   <div data-account-password-field>
-    <label>Password<input name="password" type="password" autocomplete="current-password" aria-describedby="lz-login-password-help"></label>
-    <p class="summary-text" id="lz-login-password-help">Use your student password. First time here? Ask your teacher for your Authenticator setup link.</p>
-   </div>
-   <button class="primary">Enter Learning Zone</button>
-   ${teacherCodeAvailable()?'<button type="button" data-teacher-login>Teacher sign in with Authenticator</button>':''}
+ accountBar.innerHTML='';accountBar.dataset.student='';root.querySelector('.chrome .account').textContent='Sign In';
+ screen.innerHTML=`<main><section class="new-profile lz-entry">
+  <h1>Learning Zone</h1><p>Sign in with your username and the current code from your Authenticator app.</p>
+  <form data-username-entry method="post">
+   <label>Username<input name="username" type="text" required maxlength="64" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next"></label>
+   <label>Authenticator code<input name="totp" type="text" inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code" enterkeyhint="go" placeholder="6 digits" required></label>
+   <span role="alert" hidden></span>
+   <button class="primary" type="submit">Enter Learning Zone</button>
+   <p class="summary-text">First time here? Open the private setup link from your teacher.</p>
   </form>
  </section></main>`;
- const teacherLogin=screen.querySelector('[data-teacher-login]');
- if(teacherLogin)teacherLogin.onclick=()=>login(true);
- say('Work saves online automatically after signing in.');
- if(window.lucide)lucide.createIcons({attrs:{width:16,height:16}});
+ say('');
 }
-function accountPasswordMode(form,requiredCode){
- const username=form.elements.username.value.trim().toLowerCase();
- const password=form.elements.password;
- if(requiredCode)form.dataset.passwordRequiredFor=username;
- const teacher=username==='10autoset'||(requiredCode==='TEACHER_PASSWORD_REQUIRED'&&!!username);
- password.required=teacher||form.dataset.passwordRequiredFor===username;
- form.querySelector('#lz-login-password-help').textContent=teacher?'Use your existing Training Lab password.':'Use your student password. First time here? Ask your teacher for your Authenticator setup link.';
- return password;
-}
-function refreshPasswordHelp(event){
- if(event.target.matches('[data-username-entry] [name="username"]'))accountPasswordMode(event.target.form);
-}
-root.addEventListener('input',refreshPasswordHelp);
-root.addEventListener('change',refreshPasswordHelp);
-
 function addStudent(){
  if(member?.role!=='teacher')return;
- screen.innerHTML=`<main><section class="new-profile">
-  <h1>Add Student</h1><p>Set the student’s Learning Zone login.</p>
-  <form data-add-username>
-   <label>Student Username<input name="username" type="text" required maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
-   <label>Student Password<input name="password" type="password" required minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="lz-create-password-help"></label>
-   <p class="summary-text" id="lz-create-password-help">Use at least 12 characters.</p>
+ screen.innerHTML=`<main><section class="new-profile lz-entry">
+  <h1>Add Student</h1><p>Choose a username to create a private Authenticator setup link.</p>
+  <form data-add-username method="post">
+   <label>Student Username<input name="username" type="text" required maxlength="64" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+   <span role="alert" hidden></span>
    <div class="actions"><button class="primary">Add Student</button><button type="button" data-teacher-home>Cancel</button></div>
   </form>
  </section></main>`;
+ say('');
 }
-function changeStudentPassword(id){
- if(member?.role!=='teacher'||studentRosterActor!==member.id)return;
- const student=studentRoster.find(s=>s.id===id&&studentState(s)==='active');
- if(!student)return;
- screen.innerHTML=`<main><section class="new-profile">
-  <h1>Change Password</h1><p>Set a new Learning Zone password for <strong>${esc(student.username)}</strong>.</p>
-  <form data-change-student-password data-student="${esc(student.id)}">
-   <label>New Password<input name="password" type="password" required minlength="12" maxlength="72" autocomplete="new-password" aria-describedby="lz-change-password-help"></label>
-   <p class="summary-text" id="lz-change-password-help">Use at least 12 characters. Saving signs the student out of their current sessions.</p>
-   <div class="actions"><button class="primary">Save Password</button><button type="button" data-teacher-home>Cancel</button></div>
-  </form>
- </section></main>`;
- screen.querySelector('[name="password"]').focus();
+async function presentStudentLink(issued,actor){
+ const {showStudentLink}=await import('./teacher-security/student-link.js?v=codes1');
+ if(actor===member?.id&&member?.role==='teacher')await showStudentLink(issued);
 }
 root.addEventListener('submit',async event=>{
  const form=event.target;
- if(!form.matches('[data-username-entry],[data-add-username],[data-change-student-password]'))return;
+ if(!form.matches('[data-username-entry],[data-add-username]'))return;
  event.preventDefault();
  const isLogin=form.matches('[data-username-entry]');
- if(!isLogin&&member?.role!=='teacher')return;
- const button=form.querySelector('button.primary');
- if(button.disabled)return;
- const passwordInput=form.elements.password;
- const data=new FormData(form);
- const username=String(data.get('username')||'').trim();
- const password=String(data.get('password')||'');
- const buttons=Array.from(form.querySelectorAll('button'));
- buttons.forEach(item=>item.disabled=true);
+ if(form.querySelector('button.primary').disabled||(!isLogin&&member?.role!=='teacher'))return;
+ const {username,totp}=form.elements, name=username.value.trim(), alert=form.querySelector('[role=alert]');
+ if(!name){alert.textContent='Enter a username.';alert.hidden=false;username.focus();return;}
+ const fields=Array.from(form.elements),code=totp?.value;
+ if(totp)totp.value='';
+ alert.hidden=true;
+ fields.forEach(item=>item.disabled=true);
  try{
   if(isLogin){
-   session=await api('enter',{username,...(password?{password}:{})});
+   session=await api('enter',{username:name,totp:code});
    await bootstrap();
-  }else if(form.matches('[data-add-username]')){
-   await api('create-student',{username,password});
+  }else{
+   const actor=member.id,issued=await api('create-student',{username:name});
+   if(member?.id!==actor)return;
    studentTab='active';
    await teacherHome();
-   say('Student account created. Their workspace is available online.');
-  }else{
-   await api('set-student-password',{student:form.dataset.student,password});
-   await teacherHome();
-   say('Student password updated.');
+   if(member?.id!==actor)return;
+   say('Student created. You can issue a new link from the student’s card.');
+   await presentStudentLink(issued,actor);
   }
  }catch(e){
-  if(isLogin&&['TEACHER_PASSWORD_REQUIRED','STUDENT_PASSWORD_REQUIRED'].includes(e.code))accountPasswordMode(form,e.code).focus();
-  error(e);
+  if(form.isConnected){alert.textContent=e.message;alert.hidden=false;}
+  else error(e);
  }finally{
-  passwordInput.value='';
-  buttons.forEach(item=>{if(item.isConnected)item.disabled=false;});
+  if(form.isConnected){
+   fields.forEach(item=>item.disabled=false);
+   (totp||username).focus();
+  }
  }
 });
 root.addEventListener('click',async event=>{if(!event.target.closest('[data-add-student]'))return;try{await leaveWorkspace();addStudent()}catch(e){error(e)}});
@@ -3374,7 +3315,7 @@ function renderStudentDashboard(){
  if(member?.role!=='teacher'||studentRosterActor!==member.id)return;
  const disabled=studentActionBusy?'disabled':'',labels={active:'Active',archived:'Archived',deleted:'Deleted'},visible=studentRoster.filter(s=>studentState(s)===studentTab);
  const action=(s,status,label,symbol)=>`<button type="button" class="${status==='deleted'?'student-delete':''}" data-student-status="${status}" data-student-id="${esc(s.id)}" ${disabled}>${icon(symbol)}<span>${label}</span></button>`;
- screen.innerHTML=`<main data-student-dashboard><div class="intro"><div><h1>Student Dashboard</h1><p>Open any student’s workspace to view or edit their practice athletes, goals and programs.</p></div><button class="primary" data-add-student ${disabled}>+ Add Student</button></div><div class="student-status-tabs" role="tablist" aria-label="Student status">${studentStates.map(status=>`<button type="button" role="tab" id="student-tab-${status}" data-student-tab="${status}" aria-selected="${studentTab===status}" aria-controls="student-roster-panel" ${disabled}>${labels[status]}<span class="student-count">(${studentRoster.filter(s=>studentState(s)===status).length})</span></button>`).join('')}</div><p class="student-lifecycle-note">${studentTab==='active'?'Active students can sign in and build their programs.':studentTab==='archived'?'Archived students cannot sign in. Their saved programs are kept, and you can restore access.':'Deleted students cannot sign in. Their saved programs and usernames are kept so you can restore them.'}</p><div id="student-roster-panel" role="tabpanel" aria-labelledby="student-tab-${studentTab}" class="roster">${visible.map(s=>{const state=studentState(s),name=s.username||s.email||'Student';return `<article class="athlete-card"><h2>${esc(name)}</h2><p>${state==='active'?'Access enabled':state==='archived'?'Archived · sign-in disabled':'Deleted · sign-in disabled'}</p>${state==='active'?`<button class="primary" data-open-student="${esc(s.id)}" data-student-name="${esc(name)}" ${disabled}>Open Workspace</button><button data-rename-student="${esc(s.id)}" data-student-name="${esc(name)}" ${disabled}>Edit Username</button><button data-change-password="${esc(s.id)}" ${disabled}>Change Password</button><button data-student-auth="${esc(s.id)}" ${disabled}>Authenticator setup link</button>`:''}<div class="student-card-actions">${state==='active'?action(s,'archived','Archive','archive')+action(s,'deleted','Delete','trash-2'):action(s,'active','Restore to Active','rotate-ccw')+(state==='archived'?action(s,'deleted','Delete','trash-2'):'')}</div></article>`;}).join('')||`<p>${studentTab==='active'?'No active students. Add a student to get started.':studentTab==='archived'?'No archived students.':'No deleted students.'}</p>`}</div></main>`;
+ screen.innerHTML=`<main data-student-dashboard><div class="intro"><div><h1>Student Dashboard</h1><p>Open any student’s workspace to view or edit their practice athletes, goals and programs.</p></div><button class="primary" data-add-student ${disabled}>+ Add Student</button></div><div class="student-status-tabs" role="tablist" aria-label="Student status">${studentStates.map(status=>`<button type="button" role="tab" id="student-tab-${status}" data-student-tab="${status}" aria-selected="${studentTab===status}" aria-controls="student-roster-panel" ${disabled}>${labels[status]}<span class="student-count">(${studentRoster.filter(s=>studentState(s)===status).length})</span></button>`).join('')}</div><p class="student-lifecycle-note">${studentTab==='active'?'Share a private setup link with each student who needs to connect an Authenticator.':studentTab==='archived'?'Archived students cannot sign in. Their saved programs are kept, and you can restore access.':'Deleted students cannot sign in. Their saved programs and usernames are kept so you can restore them.'}</p><div id="student-roster-panel" role="tabpanel" aria-labelledby="student-tab-${studentTab}" class="roster">${visible.map(s=>{const state=studentState(s),name=s.username||s.email||'Student';return `<article class="athlete-card"><h2>${esc(name)}</h2><p>${state==='active'?(s.enrolled?'Authenticator connected':'Authenticator setup needed'):state==='archived'?'Archived · sign-in disabled':'Deleted · sign-in disabled'}</p>${state==='active'?`<button class="primary" data-open-student="${esc(s.id)}" data-student-name="${esc(name)}" ${disabled}>Open Workspace</button><button data-rename-student="${esc(s.id)}" data-student-name="${esc(name)}" ${disabled}>Edit Username</button><button data-student-auth="${esc(s.id)}" ${disabled}>Authenticator setup link</button>`:''}<div class="student-card-actions">${state==='active'?action(s,'archived','Archive','archive')+action(s,'deleted','Delete','trash-2'):action(s,'active','Restore to Active','rotate-ccw')+(state==='archived'?action(s,'deleted','Delete','trash-2'):'')}</div></article>`;}).join('')||`<p>${studentTab==='active'?'No active students. Add a student to get started.':studentTab==='archived'?'No archived students.':'No deleted students.'}</p>`}</div></main>`;
  window.dispatchEvent(new Event('lz-dashboard-ready'));if(window.lucide)lucide.createIcons({attrs:{width:19,height:19}});
 }
 function confirmStudentChange(student,status){
@@ -3390,7 +3331,7 @@ async function changeStudentStatus(id,status){
  if(status!=='active'&&!await confirmStudentChange(student,status))return;
  if(member?.id!==actor||member?.role!=='teacher')return;
  studentActionBusy=true;renderStudentDashboard();
- try{const result=await api('set-student-status',{student:id,status,expected_status:before});if(member?.id!==actor||studentRosterActor!==actor)return;if(!result.student||result.student.id!==id||studentState(result.student)!==status)throw Error('The student status could not be verified. Refresh the Student dashboard.');studentRoster=studentRoster.map(s=>s.id===id?result.student:s);say(status==='active'?'Student restored to Active. They can sign in again.':status==='archived'?'Student archived. Their saved programs are kept.':'Student moved to Deleted. Their saved programs are kept and can be restored.');}
+ try{const result=await api('set-student-status',{student:id,status,expected_status:before});if(member?.id!==actor||studentRosterActor!==actor)return;if(!result.student||result.student.id!==id||studentState(result.student)!==status)throw Error('The student status could not be verified. Refresh the Student dashboard.');studentRoster=studentRoster.map(s=>s.id===id?{...s,...result.student}:s);say(status==='active'?'Student restored to Active.':status==='archived'?'Student archived. Their saved programs are kept.':'Student moved to Deleted. Their saved programs are kept and can be restored.');}
  catch(e){if(e.status===409&&member?.id===actor){await teacherHome();}throw e;}
  finally{studentActionBusy=false;if(member?.id===actor&&screen.querySelector('[data-student-dashboard]'))renderStudentDashboard();}
 }
@@ -3415,11 +3356,9 @@ root.addEventListener('click',async event=>{const b=event.target.closest('button
   try{
    const issued=await api('student-authenticator-link',{student:b.dataset.studentAuth});
    if(member?.id!==actor||!b.isConnected)return;
-   const {showStudentLink}=await import('./teacher-security/student-link.js');
-   if(member?.id===actor&&b.isConnected)await showStudentLink(issued);
+   await presentStudentLink(issued,actor);
   }finally{b.disabled=false;}
  }
- else if(b.dataset.changePassword){changeStudentPassword(b.dataset.changePassword);}
  else if(b.dataset.renameStudent){const id=b.dataset.renameStudent;editName('Edit student username',b.dataset.studentName,'Student Username',async name=>{await api('rename-student',{student:id,username:name});await teacherHome();say('Username updated. The account and saved work are unchanged.')})}
  else if(b.dataset.renameAthlete){const a=athletes.find(a=>a.id===Number(b.dataset.renameAthlete));editName('Rename practice athlete',a.name,'Athlete name',async name=>{a.name=name;roster();schedule()})}
  else if(b.dataset.archiveAthlete){const a=athletes.find(a=>a.id===Number(b.dataset.archiveAthlete));askDelete('Archive '+a.name+'?','The profile, goals and program will be kept in Archived athletes. You can restore them at any time.',()=>{a.archived=true;current=null;roster()},'Archive')}

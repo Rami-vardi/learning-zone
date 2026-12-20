@@ -6,3 +6,25 @@
 .lz-security button:disabled,dialog.lz-code button:disabled{opacity:.65}.lz-security label,dialog.lz-code label{font-weight:600}.lz-security a,.lz-security summary{color:#315f91}
 .lz-security details{background:#edf3fa;border-radius:8px;padding:12px;margin:12px 0 20px}.lz-security code{display:block;overflow-wrap:anywhere;margin:.75rem 0}.lz-security img{display:block;max-width:100%;height:auto;margin:auto;image-rendering:pixelated}
 dialog.lz-code{margin:auto;max-width:calc(100% - 24px);font:16px/1.5 system-ui,sans-serif}dialog.lz-code::backdrop{background:#182b4599}dialog.lz-code button[value=cancel]{background:#edf3fa;color:#315f91}
+.lz-security [hidden]{display:none!important}
+.lz-security main{overflow-wrap:anywhere}
+.lz-security form,.lz-security details,.lz-security section{min-width:0}
+.lz-security form{grid-template-columns:minmax(0,1fr)}
+.lz-security p:empty{display:none}
+.lz-security #account{font-weight:600;margin-bottom:8px}
+.lz-security summary{cursor:pointer;font-weight:600}
+.lz-security #secret{user-select:all;font-size:1rem}
+.lz-security #status{margin-bottom:12px}
+.lz-security #code{letter-spacing:.16em}
+.lz-security a{display:inline-block;margin-top:12px}
+@media(max-width:600px){
+ .lz-security{padding:12px}
+ .lz-security main{margin:0 auto;padding:18px}
+ .lz-security #pair:not([hidden]){display:flex;flex-direction:column}
+ .lz-security #manual{order:-1}
+ .lz-security #qr{max-width:180px}
+ .lz-security #confirm{margin-top:16px}
+ .lz-security .scan{margin:0 0 8px;font-size:14px}
+ .lz-security #manual[open]~#confirm{order:0;margin-top:0}
+ .lz-security #pair:has(#manual[open]) :is(.scan,#qr){display:none}
+}
